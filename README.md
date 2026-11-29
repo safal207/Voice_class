@@ -19,3 +19,6 @@ GitHub Pages: Settings → Pages → Source → GitHub Actions. Рабочая �
 
 ## Социальные ссылки (VOCAL-010)
 Главная страница использует Open Graph / X Card metadata и реальную фотографию из public/ira-gallery. Отдельная статическая страница public/advent/index.html имеет собственные метаданные и CTA. GitHub Pages публикует dist через Vite; public копируется в dist/advent. Социальные платформы могут кешировать превью.
+
+### Широкие карточки 1200×630
+`npm run build` создаёт JPEG в dist/social/ из оригиналов public/ira-gallery и проверяет метаданные двух итоговых HTML-страниц. Нужны Python 3, Pillow (python3 -m pip install -r requirements-social.txt) и шрифты DejaVu (Linux: fonts-dejavu-core и fonts-dejavu-extra). CI устанавливает зависимости. Для новой версии меняйте имена карточек и OG-адреса синхронно. Отдельная резервная версия docs/ не используется в Pages workflow; новые карточки предназначены для dist.
