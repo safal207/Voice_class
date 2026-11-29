@@ -22,3 +22,6 @@ GitHub Pages: Settings → Pages → Source → GitHub Actions. Рабочая �
 
 ### Широкие карточки 1200×630
 `npm run build` создаёт JPEG в dist/social/ из оригиналов public/ira-gallery и проверяет метаданные двух итоговых HTML-страниц. Нужны Python 3, Pillow (python3 -m pip install -r requirements-social.txt) и шрифты DejaVu (Linux: fonts-dejavu-core и fonts-dejavu-extra). CI устанавливает зависимости. Для новой версии меняйте имена карточек и OG-адреса синхронно. Отдельная резервная версия docs/ не используется в Pages workflow; новые карточки предназначены для dist.
+
+## VOCAL-011 — музыкальный дом
+Четыре главы, 25 окон, ноты и пять украшений рассчитываются из существующего локального прогресса. Демо и обычный режим разделены. Проверки: `node --test tests/house.test.mjs`. Анимация учитывает prefers-reduced-motion. Сценарий упражнений остаётся демонстрационным до утверждения преподавателем.
