@@ -18,7 +18,7 @@ export function makeApp(React, lessons, portrait) {
       const {demo,done,selected,sound}=this.state;
       const booking=selected==='booking',valid=Number.isInteger(selected),available=valid&&this.unlocked(selected),finished=valid&&done.includes(selected);
       const next=lessons.findIndex((_,i)=>this.unlocked(i)&&!done.includes(i));
-      const today=Math.max(0,Math.min(24,new Date().getDate()-1));
+      const date=new Date(this.state.now);const today=date<new Date(2026,11,1)?0:date>=new Date(2026,11,25)?24:date.getDate()-1;
       const count=this.countdown(),left=this.practiceLeft(),running=!!this.state.practiceEnd&&left>0;
       const pad=n=>String(n).padStart(2,'0');
       return h('div',{className:'site'},
