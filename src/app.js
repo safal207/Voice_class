@@ -183,7 +183,7 @@ export function makeApp(React, lessons, portrait) {
         h('div',{className:'staff-title'},h('strong',null,'Твоя музыкальная коллекция'),h('small',null,'Одна нота за каждый пройденный урок')),
         h('svg',{viewBox:'0 0 320 88',className:'staff-graphic','aria-hidden':true},
           ...[24,34,44,54,64].map(y=>h('line',{key:y,x1:15,y1:y,x2:305,y2:y,stroke:'#b89b70',strokeWidth:1,opacity:.65})),
-          ...[0,1,2,3,4].map(i=>h('g',{key:i,className:i<earned?'staff-note staff-note-earned':'staff-note staff-note-empty',transform:'translate('+(42+i*58)+' '+(64-i*5)+')'},h('ellipse',{cx:0,cy:0,rx:8,ry:5,transform:'rotate(-22)',fill:i<earned?'#b47b22':'none',stroke:i<earned?'#895914':'#b89b70',strokeWidth:1.6}),h('path',{d:'M7 -2V-28l8 5',fill:'none',stroke:i<earned?'#895914':'#b89b70',strokeWidth:2,strokeLinecap:'round'}))))));
+          ...[0,1,2,3,4].map(i=>h('g',{key:i,className:i<earned?'staff-note staff-note-earned':'staff-note staff-note-empty',transform:'translate('+(42+i*58)+' '+(64-i*5)+')'},h('ellipse',{cx:0,cy:0,rx:8,ry:5,transform:'rotate(-22)',fill:i<earned?'#b47b22':'none',stroke:i<earned?'#895914':'#b89b70',strokeWidth:1.6}),h('path',{d:'M7 -2V-28l8 5',fill:'none',stroke:i<earned?'#895914':'#b89b70',strokeWidth:2,strokeLinecap:'round'})))));
     }
     renderBasics(){
       const s=this.state,l=basics[s.basicsIndex],done=s.basicsDone.includes(l.id),correct=s.basicsAnswer===l.answer,all=s.basicsDone.length===basics.length;
