@@ -13,11 +13,12 @@ try{
       for(const width of [360,390,430]){
         const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
         await page.goto(base);const hero=page.locator('.human-hero');await hero.waitFor();
-        await hero.locator('img').evaluate(img=>img.decode());assert.ok(await hero.locator('img').evaluate(img=>img.naturalWidth>0&&img.currentSrc.includes('ira-smile.webp')));
-        const cta=hero.getByRole('button',{name:'Записаться на занятие ↗'});const box=await cta.boundingBox();assert.ok(box&&box.y+box.height<=800,'primary CTA below fold '+name+' '+width);
+        await hero.locator('img').evaluate(img=>img.decode());assert.ok(await hero.locator('img').evaluate(img=>img.naturalWidth>0&&img.currentSrc.includes('voice-by-ira-hero.webp')));
+        const cta=hero.getByRole('link',{name:'Записаться на занятие ↗'});const box=await cta.boundingBox();assert.ok(box&&box.y+box.height<=800,'primary CTA below fold '+name+' '+width);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+name+' '+width);
         await page.screenshot({path:'artifacts/'+name+'-'+width+'.png'});
-        await cta.click();await page.locator('dialog[open]').waitFor();await page.getByRole('button',{name:'Закрыть',exact:true}).click();
+        assert.match(await cta.getAttribute('href'),/^https:\/\/t\.me\/Sunrise1604\?text=/);await page.locator('#lessons').getByRole('button',{name:'Хочу познакомиться с преподавателем ↗'}).click();await page.locator('dialog[open]').waitFor();await page.getByRole('button',{name:'Закрыть',exact:true}).click();
+        const gallery=page.locator('.gallery-track');assert.equal(await gallery.locator('figure').count(),4);await page.getByRole('button',{name:'Следующая фотография'}).click();await page.waitForFunction(()=>document.querySelector('.gallery-track').scrollLeft>0);assert.match(await page.locator('#start').getByRole('link',{name:'Записаться на занятие ↗'}).getAttribute('href'),/^https:\/\/t\.me\//);
         await hero.getByRole('link',{name:'Подобрать занятия по моей цели →'}).click();
         assert.equal(await page.locator('.route-options .visual-answer svg').count(),6);
         assert.ok(await page.locator('#studio .studio-mic svg').count());
@@ -41,10 +42,10 @@ try{
       await hero.locator('img').evaluate(img=>img.decode());
       const viewport=page.viewportSize();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'iPhone overflow '+device);
-      const sticky=page.locator('.mobile-booking').getByRole('button',{name:'Записаться ↗'});
+      const sticky=page.locator('.mobile-booking').getByRole('link',{name:'Записаться ↗'});
       const bounds=await sticky.boundingBox();assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=viewport.height+1&&bounds.height>=44,'iPhone booking bounds '+device);
       await page.screenshot({path:'artifacts/'+device.replaceAll(' ','-')+'.png'});
-      await sticky.tap();
+      assert.match(await sticky.getAttribute('href'),/^https:\/\/t\.me\/Sunrise1604\?text=/);await page.locator('#lessons').getByRole('button',{name:'Хочу познакомиться с преподавателем ↗'}).tap();
       await page.locator('dialog[open]').waitFor();
       assert.ok(await page.locator('dialog[open]').getByRole('link',{name:'Написать в Telegram ↗',exact:true}).isVisible());
       await page.getByRole('button',{name:'Закрыть',exact:true}).tap();
