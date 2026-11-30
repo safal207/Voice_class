@@ -102,8 +102,8 @@ export function makeApp(React, lessons, portrait) {
     }
     galleryMove(direction){
       const track=this.galleryTrack;if(!track)return;
-      const cards=Array.from(track.querySelectorAll('figure'));const next=Math.max(0,Math.min(cards.length-1,this.state.galleryIndex+direction));const card=cards[next];if(!card)return;
-      track.scrollTo({left:card.offsetLeft-cards[0].offsetLeft,behavior:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      const cards=Array.from(track.querySelectorAll('figure'));if(cards.length<2)return;const stride=cards[1].offsetLeft-cards[0].offsetLeft;const left=Math.max(0,Math.min(track.scrollWidth-track.clientWidth,track.scrollLeft+direction*stride));
+      track.scrollTo({left,behavior:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     }
     galleryScroll(e){
       const track=e.currentTarget,cards=Array.from(track.querySelectorAll('figure'));if(!cards.length)return;const x=track.scrollLeft;const base=cards[0].offsetLeft;let index=0;
