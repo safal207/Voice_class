@@ -28,3 +28,6 @@ GitHub Pages: Settings → Pages → Source → GitHub Actions. Рабочая �
 
 ## VOCAL-012 — Human First
 Главная страница представляет преподавателя и цель ученика; оригинальное зимнее фото, запись и подбор из трёх вопросов. Ответы живут только в состоянии страницы; Telegram открывается только по явному действию. Расписание и цены согласуются с преподавателем. Таймер относится к адвенту, а не к первому экрану. CI проверяет 360/390/430 px в Chromium, Firefox и WebKit, если браузеры успешно установлены.
+
+## VOCAL-013 — Studio Experience
+Original portrait is a cropped user-supplied story screenshot (300px-class WebP, no retouch); source interface is not published. Distinct in-app SVG illustrations for all 13 route choices; virtual microphone/headphones/speakers and user-initiated existing tone playback. No recording, permission request or claim that the pictured studio is a real location. Generated raster reference images are not embedded; the interface uses lightweight vector art instead. Browser tests assert new photo and choice icons.
