@@ -4,6 +4,25 @@ export function makeApp(React, lessons, portrait) {
   const experiences=[['new','Никогда не занимался вокалом'],['return','Когда-то пел, хочу вернуться'],['active','Уже занимаюсь или выступаю']];
   const obstacles=[['confidence','Стесняюсь своего голоса'],['technique','Хочу понять технику'],['time','Трудно найти время'],['unknown','Пока не знаю / просто хочу попробовать']];
 
+  const feedPosts=[
+    {id:'voice-dream',tag:'ЗНАКОМСТВО',title:'4 повода начать петь',tone:'rose',slides:[
+      ['Хочется петь, но ты стесняешься?','Начать можно с любимой мелодии и комфортного для тебя темпа.'],
+      ['Мечтаешь спеть любимую песню?','Выбери песню, которая вызывает эмоции. Не обязательно начинать с самой сложной.'],
+      ['Хочешь звучать увереннее?','На занятиях можно исследовать свой диапазон и постепенно знакомиться с техникой.'],
+      ['У каждого голоса своя история','Ответь на три вопроса и обсуди первый шаг с Ириной.']]},
+    {id:'voice-breath',tag:'МАЛЕНЬКАЯ ПРАКТИКА',title:'Три минуты для знакомства с голосом',tone:'forest',slides:[
+      ['Начни без спешки','Устройся удобно. Не нужно брать высокие ноты или петь громко.'],
+      ['Послушай своё дыхание','Дыши естественно, без задержек и усилия.'],
+      ['Выбери удобный звук','Попробуй негромко напеть знакомую мелодию. При дискомфорте остановись.'],
+      ['Хочешь индивидуальную обратную связь?','Обсуди с Ириной упражнения, которые подойдут именно тебе.']]},
+    {id:'voice-song',tag:'МУЗЫКАЛЬНАЯ ИСТОРИЯ',title:'Как выбрать свою первую песню',tone:'gold',slides:[
+      ['Песня, которую хочется петь','Вспомни мелодию, которую любишь слушать.'],
+      ['Не обязательно петь как оригинал','На первом шаге важнее комфорт, чем подражание исполнителю.'],
+      ['Начни с одной фразы','Послушай короткий фрагмент, затем попробуй напеть его в удобном темпе.'],
+      ['Давай обсудим твою песню','Выбери цель в личном маршруте и познакомься с Ириной.']]}
+  ];
+  const feedStorage='voice-by-ira-feed-v1';
+  const loadFeedLikes=()=>{try{const value=JSON.parse(localStorage.getItem(feedStorage)||'{}');return Object.fromEntries(feedPosts.map(p=>[p.id,value?.[p.id]===true]));}catch{return {};}};
   const chapters=[{title:'Первые звуки',start:0,end:6,symbol:'✧',theme:'breath'},{title:'Комната голоса',start:6,end:13,symbol:'♫',theme:'voice'},{title:'Музыкальная гостиная',start:13,end:20,symbol:'♥',theme:'emotion'},{title:'Чердак мечты',start:20,end:25,symbol:'★',theme:'dream'}];
   const ornaments=['Золотая гирлянда','Звезда на крыше','Рождественский венок','Праздничные фонари','Финальное сияние'];
   const fox="data:image/webp;base64,UklGRkQJAABXRUJQVlA4WAoAAAAQAAAAZwAAZwAAQUxQSHUDAAARV6AgbQMWzsVfRASUqglP0Llt620bXQBM5acsdiCVVcHZZgVnm5VyYEWuMbg8rJRTZWUJHSVHdOMhKeD9TYLf9z441BH9nwD83X9I/QInVEmeHRFZibsholzSREhE5aQdExH5CRN3XWQla4NiM8nqxOUT5VJ8OVE3PY4SFfYIDA2i0K/gUm9LwxcKDh8bMk2JNJ9D3YeDvYptiSxfNYaCx3Hus0giz/cpjmgqpr1GkrN8zV40DGCOpEt8PyV8E2gljp7BJfky3/8ylGr/Cj4plpKhXOb7+bspxRWWDKWmjnyXfRGRqfRJR7arSsF3Q6mqw+raeDtwrOZq8BFjYhPKtobA7Do2sKWGkI/+7TeBYyzUGVoaiHJ4sWtThaGpJeNEDZdmGea0mHNUgmcyiEhHSuylANGnhpaGIAdA7Hz/8U5tQ0OlHxDna2Mv7kbk5oYgQj4fwOkUAPvSkPrPN3CjpfYULwBUM1JuNAo7YpuG89HAGQBMSqHmGzhms+wLC4u7SwDuyeF0FPjC5Nf3U3ix63ljgFAQy4Ab8eQLJuwdz/PeDkBe9EMADs/RAwM43vHqy2+fpuXmglUT9jmxZkT99fl5zJQlJ5aWB+EQawWwd1cXdjxv+Y0BZQGccAQr9XEAWPA8rw/K7ltA3DFcEdEUACztFqF+kgJQUyt3iCiwAGAX3M6tStAfERHluwps2PRCuWmHuivAA2i9ty2VqcY0cHyV1oKm1NFJTAUfkXlhqhWKRpwIpSiKKdl5PKjPqDgXEf147FkAXOLMuVkU8E7BDak79C1gjiXjZAFnRs6+o54NwGGxxAhwm5a7JckRiIjBNzCO2lNIO5FMg6cBwF0z5G5I2nKIcRZA3YT81+9SuQ2OHDBvQdGoSc3+ZPANoB+q4k6q0lKrWODcJOmjtloWrHdyfkvNYqmSfHCsFBgsLZU5JXrHISKVr2qUYaiS/hJDMwEVhnYCGgxhAspqNiUwr+YmwVKrJuA91Df0HZm/Qha/gsVR/SXm9L3jsPVRmgGhvlmOlr4KR1OfzzGvjwyGf0J9JkMz0hYYDFXS7oNRRNrKHGhry7FUdQUGCzq6HvO4kR6iNYMDJ7pomsUJdVVY4Hzr4Uc8DR6I+68+fP9x8MasRQo/iOjHwQRTd58BAIWXr14t713t7z9arNff9BWLxT78TQMAVlA4IKgFAAAwHACdASpoAGgAPv1srlArJaQirbebIWAfiWwAzjCNwajpemrb189zpr288/6fBaP6h25eAJ/6equp1e7fVw+s27Nqc9Yxy+3Ion+mL/jVfUORIzBCtggMLuV5Gj5R6uDM4ys9IIC0Izjp8fz2OASgyO+ao0t9FTfpqUIJs14nTpKsLvL21EVnzXzPY+hiaWbNYq0cHj7DUWo763LmG/AlJc/53PjO8FKe2ShZ+8LySOwD+uW4G9pEz4pVXn0lkttzEEcNo8c3ti2x+V1M8BbdIJLfKTpF13z2AYPD/gTRfmhhdteE6/fmegAA/rh4DEWp1yBVFEZ0iS33b999VvsK1GeAXwKszY1524Ij6C+AHxhvLSLeyL/ss5CqvgfLIxfMLnO4XUekhy5e9uCzXxli94p8GL6SMOa25/7K1HjFagx/gbhydSGfoOdjzQQuBgRpkhJB8JLr91OdDuj91LqK0XX2fMzq4XlYhv3PscDdExa2X7mVhHM1eQcSoP4yF+jrpC7MA7T7t2j4P9OKxOzX99sKwH7ssf8wGZt9kn2hW/f3Yrd7FQThf2Ox/O0v5lpFSdqF+9bYtxmOiQQ4zRyuJZPS75FfhL1iSnebjZkfhNnd7RHZ7/eukJGk234jWWiEi8TBHV7whWXGVxTvv2mQXH+dvdVLFjd90ghw5IaU5bI8WQZe9RSytpDpn81l1uW4b9gRyDHED+fWDigWDgTxU09TihmWmWllkI4sbzVKRD09nwcdXXizMPbBDZsfmoFZgnj+HQ35G26tH7meCLDnMsDh6z+XGX8RC7TarnoVLYMG9nZN5xbbSu6/M+HvT5ira9jJeUldCJAZ+bhZqLm4N3gUH5rdCnFbqnDHgd8Adu0wpMTc/KZgsWQI5hCOBHf7gmy7Q4P9Mbmj4Qv0CehmofhGTwod53ohANJ2o8yzFR3o6L5mcJ4GcKOAkDwVf+w8Z5/EFtHPl5kg90oUIQvQAelwAktq73A8/rgiaU4LASQzZLTW9KcNE/sOf2woG9OzrLPxuF4OXXyIjk7P0obgcSHNfnran6BkdMI+rA2W4CfgJ1o6t7b5if7ZTt7AugMG0cPSwt1u4g4sQdJnAVKWu2Dzwl4vgm6EedCSrNz/SyFnJadD8sLgxcl0fFU1mJbPDXlaO2oyWddbPnnyM2DPqLD1awI0v0cg6zP1SXglSJszAd9AZCv+d5/ViYZ8grfGZRVkcsrIeSw5CvcmlzDoPayPns0Ezy9mTqVlzB8Har2xr4u64j9qhm9yBEDD0K0P3alx/7KbK40Jzhx0SgSllurf23tVDt/qKCvdwSPaCvPzffS2ZrsWf/tOFGEyonvbHhw4dwFv6kWXXPrNKX30fjFPs0sK/RMMho9RWC6a3H++wEiASO2yuHaoHDqNkkXZZExS+0BbNNHwuX0ceIQu0a7lIetlMNejOAw5tV6elYCFjAycG9xgMmO+iomIaCGaGGZ/NJF0QX9h06wUAoXuE2IdPlwqDFCguEm7SNIfIF+h3tO581LUPUHLHUtlPHeyWbCHjF32JFX9qHschdJp7Qsexj/kh/W/++Yn/+RjTWOekdCs/a484PAL1qCjih1pXLpsJA6GYK92PeVNofBv+9hA3uxE2UDAMZ7DFzIIZjo9D+E2qwH+8IUEvf0GT1KEaOflhl6guoUYnSbNfd2LdqTQe9+kYP0Hh7G5kZ6I0fSH1r2LfwEeM4vThd6krBlBQHvsPYBLmrH7fo+N0xe5MiqXH/+mn35KF92sZuqu3dK3hvEdhMn6YbOOmxrf3d0ReWdq0kBY7lsR6XT3gv/H/gJLdmZ80fQa6DPPUTm5uNGZudm/6EBzT7mRpxp++UckOg9l12F8lAKL7YN4BS/4632DDsgwIUjSVQTcktiHQGjP7p7vn2dkug/BFA607XTFzVlXGmMAAA==";
@@ -11,7 +30,7 @@ export function makeApp(React, lessons, portrait) {
   const load=(demo)=>{try {const a=JSON.parse(localStorage.getItem('ira-vocal-react-'+(demo?'demo':'live'))||'[]');return Array.isArray(a)?[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<25))]:[]}catch{return []}};
   const save=(demo,done)=>{try{localStorage.setItem('ira-vocal-react-'+(demo?'demo':'live'),JSON.stringify(done))}catch{}};
   return class App extends React.Component {
-    constructor(props){super(props);this.state={demo:false,done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,leadPhone:'',leadEmail:'',leadConsent:false,leadMarketing:false,leadStatus:'idle',leadError:'',certificate:null,labNote:null,beatTaps:[],goal:'',feeling:'',giftOpen:false,labError:'',galleryReady:[],shareStatus:'',houseNotice:'',galleryIndex:0,journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
+    constructor(props){super(props);this.state={demo:false,done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,leadPhone:'',leadEmail:'',leadConsent:false,leadMarketing:false,leadStatus:'idle',leadError:'',certificate:null,labNote:null,beatTaps:[],goal:'',feeling:'',giftOpen:false,labError:'',galleryReady:[],shareStatus:'',houseNotice:'',galleryIndex:0,feedIndex:{},feedLikes:loadFeedLikes(),feedStatus:{},journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
     unlocked(i){return this.state.demo||new Date()>=new Date(2026,11,i+1);}
     playChime(){if(!this.state.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ctx=this.audio||(this.audio=new Audio());ctx.resume().then(()=>{[523.25,659.25,783.99].forEach((freq,j)=>{const t=ctx.currentTime+j*.11,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.42);});}).catch(()=>{});}catch{}}
     open(i){if(Number.isInteger(i)&&this.unlocked(i))this.playChime();this.setState({selected:i,practiceEnd:0,practiceRemaining:300},()=>{if(!this.dialog.current.open)this.dialog.current.showModal()});}
@@ -111,6 +130,45 @@ export function makeApp(React, lessons, portrait) {
       if(x>=track.scrollWidth-track.clientWidth-2&&x>0)index=cards.length-1;else cards.forEach((card,i)=>{if(Math.abs(card.offsetLeft-base-x)<Math.abs(cards[index].offsetLeft-base-x))index=i});
       if(index!==this.state.galleryIndex)this.setState({galleryIndex:index});
     }
+    feedScroll(id,e){
+      const el=e.currentTarget,items=Array.from(el.children);
+      let index=0;
+      items.forEach((card,i)=>{if(Math.abs(card.offsetLeft-items[0].offsetLeft-el.scrollLeft)<Math.abs(items[index].offsetLeft-items[0].offsetLeft-el.scrollLeft))index=i;});
+      if((this.state.feedIndex[id]||0)!==index)this.setState(s=>({feedIndex:{...s.feedIndex,[id]:index}}));
+    }
+    feedGo(id,index){
+      const el=typeof document==='undefined'?null:document.getElementById('slides-'+id);
+      if(!el||!el.children[index])return;
+      const left=el.children[index].offsetLeft-el.children[0].offsetLeft;
+      el.scrollTo({left,behavior:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }
+    toggleFeedLike(id){
+      if(!feedPosts.some(p=>p.id===id))return;
+      this.setState(s=>({feedLikes:{...s.feedLikes,[id]:!s.feedLikes[id]}}),()=>{try{localStorage.setItem(feedStorage,JSON.stringify(this.state.feedLikes));}catch{}});
+    }
+    feedUrl(id){return 'https://safal207.github.io/Voice_class/#post-'+id;}
+    async shareFeed(post){
+      const url=this.feedUrl(post.id),title=post.title;
+      const status=text=>this.setState(s=>({feedStatus:{...s.feedStatus,[post.id]:text}}));
+      try{if(typeof navigator.share==='function'){await navigator.share({title,text:title,url});status('');return;}}catch(e){if(e?.name==='AbortError')return;}
+      try{await navigator.clipboard.writeText(title+'\n'+url);status('Ссылка скопирована.');}catch{status('Скопируй ссылку из поля ниже или выбери Telegram.');}
+    }
+    renderFeed(){
+      return h('section',{className:'vocal-feed',id:'feed','aria-labelledby':'feed-title'},
+        h('div',{className:'human-kicker'},'VOICE BY IRA / МУЗЫКАЛЬНЫЕ ИСТОРИИ'),
+        h('h2',{id:'feed-title'},'Маленькие открытия для твоего голоса.'),
+        h('p',{className:'feed-intro'},'Листай карточки внутри каждой истории. Найди то, что близко тебе.'),
+        h('div',{className:'feed-list'},feedPosts.map(post=>{
+          const index=this.state.feedIndex[post.id]||0,liked=!!this.state.feedLikes[post.id],url=this.feedUrl(post.id);
+          return h('article',{className:'feed-post',id:'post-'+post.id,key:post.id,'aria-label':post.title},
+            h('div',{className:'feed-author'},h('img',{src:'./ira-gallery/voice-by-ira-hero.webp',alt:'',width:44,height:44,loading:'lazy'}),h('div',null,h('strong',null,'Voice by Ira'),h('small',null,'Музыкальные заметки')),h('span',{className:'feed-tag'},post.tag)),
+            h('div',{className:'feed-stage'},
+              h('div',{className:'feed-slides',id:'slides-'+post.id,tabIndex:0,role:'region','aria-label':'Карточки: '+post.title,onScroll:e=>this.feedScroll(post.id,e)},post.slides.map(([title,copy],i)=>h('div',{className:'feed-slide feed-tone-'+post.tone,key:i,'aria-label':'Карточка '+(i+1)+' из '+post.slides.length},h('div',{className:'feed-slide-brand'},'VOICE BY IRA'),h('div',{className:'feed-slide-copy'},h('div',{className:'feed-slide-art','aria-hidden':true},this.studioIcon(i===3?'mic':post.id==='voice-breath'?'joy':post.id==='voice-song'?'song':'dream')),h('h3',null,title),h('p',null,copy),i===post.slides.length-1&&h('a',{className:'feed-cta',href:'#journey'},'Подобрать занятия →')),h('div',{className:'feed-slide-footer'},'ТВОЙ ГОЛОС · ТВОЯ ИСТОРИЯ')))),
+              h('span',{className:'feed-counter','aria-live':'polite'},String(index+1)+'/'+post.slides.length)),
+            h('div',{className:'feed-pagination'},h('button',{type:'button',className:'feed-arrow',disabled:index===0,'aria-label':'Предыдущая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index-1)},'‹'),h('div',{className:'feed-dots'},post.slides.map((_,i)=>h('button',{type:'button',key:i,className:'feed-dot','aria-label':'Карточка '+(i+1)+': '+post.title,'aria-current':i===index?'true':undefined,onClick:()=>this.feedGo(post.id,i)},h('span',null)))),h('button',{type:'button',className:'feed-arrow',disabled:index===post.slides.length-1,'aria-label':'Следующая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index+1)},'›')),
+            h('div',{className:'feed-meta'},h('h3',null,post.title),h('div',{className:'feed-reactions'},h('button',{type:'button','aria-pressed':liked,'aria-label':'Нравится: '+post.title,onClick:()=>this.toggleFeedLike(post.id)},h('span',{'aria-hidden':true},liked?'♥':'♡'),liked?'Нравится':'Лайк'),h('button',{type:'button',onClick:()=>this.shareFeed(post)},'Поделиться ↗'),h('a',{href:'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(post.title),target:'_blank',rel:'noopener noreferrer'},'Telegram')),h('p',{className:'feed-status',role:'status'},this.state.feedStatus[post.id]||''),this.state.feedStatus[post.id]?.startsWith('Скопируй')&&h('input',{className:'feed-link',readOnly:true,value:url,'aria-label':'Ссылка на публикацию'})));
+        })),h('p',{className:'note'},'Лайки сохраняются только на твоём устройстве. Общие счётчики и комментарии пока не подключены.'));
+    }
     renderGallery(){
       const photos=[['ira-smile.webp','Знакомство','Улыбка Ирины'],['photo_2019-11-20_23-05-51.jpg','Вдохновение','Зимняя фотография'],['photo_2019-11-27_22-17-17.jpg','Голос','Фотография с микрофоном'],['photo_2020-07-25_02-07-26.jpg','Сцена','Фотография в ESSE Jazz Club']];
       const index=this.state.galleryIndex;
@@ -152,10 +210,11 @@ export function makeApp(React, lessons, portrait) {
       const left=this.practiceLeft(),running=!!this.state.practiceEnd&&left>0;
       const pad=n=>String(n).padStart(2,'0');
       return h('div',{className:'site'},
-        h('header',{className:'nav'},h('a',{className:'brand',href:'#top'},h('img',{className:'brand-fox',src:fox,width:44,height:44,alt:''}),h('span',{className:'brand-wordmark'},'voice',h('i',null,' by ira'))),h('nav',{'aria-label':'Навигация'},h('a',{href:'#journey'},'Мой маршрут'),h('a',{href:'#house'},'Календарь'),h('a',{href:'#lab'},'Практика'),h('a',{href:'#lessons'},'Об авторе'),h('a',{href:'#gift'},'Подарок'),h('a',{href:'#contacts'},'Контакты'),h('a',{href:'#share'},'Поделиться')),h('button',{className:'sound-toggle','aria-pressed':sound,onClick:()=>this.setState(s=>({sound:!s.sound}))},sound?'♫ Звук вкл.':'♪ Звук выкл.')),
+        h('header',{className:'nav'},h('a',{className:'brand',href:'#top'},h('img',{className:'brand-fox',src:fox,width:44,height:44,alt:''}),h('span',{className:'brand-wordmark'},'voice',h('i',null,' by ira'))),h('nav',{'aria-label':'Навигация'},h('a',{href:'#journey'},'Мой маршрут'),h('a',{href:'#feed'},'Истории'),h('a',{href:'#house'},'Календарь'),h('a',{href:'#lab'},'Практика'),h('a',{href:'#lessons'},'Об авторе'),h('a',{href:'#gift'},'Подарок'),h('a',{href:'#contacts'},'Контакты'),h('a',{href:'#share'},'Поделиться')),h('button',{className:'sound-toggle','aria-pressed':sound,onClick:()=>this.setState(s=>({sound:!s.sound}))},sound?'♫ Звук вкл.':'♪ Звук выкл.')),
         h('main',{id:'top'},
           this.renderHumanHero(),
           this.renderGallery(),
+          this.renderFeed(),
           this.renderJourney(),
           this.renderStudio(),
           this.renderHouse(next,today,pad),
