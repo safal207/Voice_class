@@ -34,3 +34,6 @@ Original portrait is a cropped user-supplied story screenshot (300px-class WebP,
 
 ## VOCAL-014 — portrait and conversion journey
 Approved holiday artwork WebP at public/ira-gallery/voice-by-ira-hero.webp (900x985; expected Git blob SHA d44b56634f8161bfac5bfb723ef0c8546ef785e2). This file must be uploaded before release; CI verifies exact blob bytes. Original photos remain in native swipe gallery. Booking at the hero, bottom, and sticky navigation links directly to the existing Telegram draft; no automatic sending. Based on Zenit Alanya's first-visit CTA and personal introduction journey; no unverified pricing or conversion claims.
+
+## VOCAL-015 — seamless story hero
+Reference inspected: merdo-bitos/atelier23/fashion-overlay/index.html (.product-overlay, .media and gradient overlays). The approved WebP is unchanged, with natural aspect ratio and no hero/portrait frame; mobile navigation and copy overlay the same image, with dark gradient continuation on short screens. CTA uses explicit high-contrast foreground/background and existing Telegram draft link. Tests assert image aspect ratio, full bleed, overlap, no border, CTA contrast and pointer hit before the sticky booking bar, in light/dark browser profiles. Actual physical-device review remains necessary; no conversion uplift claimed.
