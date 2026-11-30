@@ -61,3 +61,6 @@ Removed the entire personal moments photo carousel from the home screen and its 
 
 ## VOCAL-023 — Trainer sharing and compact app menu
 Adds independent local likes and native share/clipboard/Telegram fallback for the mini-school, each lesson and the music laboratory. Share URLs contain only public section or lesson IDs, never personal progress or answers. Locked lesson links open the school without bypassing sequential access. Menu labels and compact list styling follow the supplied screenshot; five bottom tabs retained. Mobile level path becomes vertical and alternating, with original enamel medallions. No fake social counts or backend. Tests cover local reactions, share links and mobile path geometry. Real device/system share review pending.
+
+## VOCAL-024 — permanent Advent house navigation
+The Advent music house is a primary December experience, not a generic gift. Add a dedicated House tab to the persistent mobile bottom navigation (six tabs); keep desktop top nav compact. Rename the home shortcut to 'Рождественский музыкальный дом' with '25 окошек · 5 минут в день'. Preserve the hero deep link and all #house/#gift routes, rewards and progress. QA verifies direct one-tap access, active tab, all 25 windows and existing Advent interactions.
