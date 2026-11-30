@@ -1,0 +1,32 @@
+import {chromium,firefox,webkit} from 'playwright';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdir} from 'node:fs/promises';
+const server=spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4173','--strictPort'],{stdio:'inherit'});
+const base='http://127.0.0.1:4173/';
+try{
+  let ready=false;for(let i=0;i<60;i++){try{if((await fetch(base)).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}assert.ok(ready,'preview did not start');
+  await mkdir('artifacts',{recursive:true});
+  for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
+    const browser=await engine.launch({headless:true});
+    try{
+      for(const width of [360,390,430]){
+        const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
+        await page.goto(base);const hero=page.locator('.human-hero');await hero.waitFor();
+        await hero.locator('img').evaluate(img=>img.decode());assert.ok(await hero.locator('img').evaluate(img=>img.naturalWidth>0));
+        const cta=hero.getByRole('button',{name:'Записаться на занятие ↗'});const box=await cta.boundingBox();assert.ok(box&&box.y+box.height<=800,'primary CTA below fold '+name+' '+width);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+name+' '+width);
+        await page.screenshot({path:'artifacts/'+name+'-'+width+'.png'});
+        await cta.click();await page.locator('dialog[open]').waitFor();await page.getByRole('button',{name:'Закрыть',exact:true}).click();
+        await hero.getByRole('link',{name:'Подобрать занятия по моей цели →'}).click();
+        await page.getByRole('button',{name:'Спеть любимую песню',exact:true}).click();
+        await page.getByRole('button',{name:'Никогда не занимался вокалом',exact:true}).click();
+        await page.getByRole('button',{name:'Хочу понять технику',exact:true}).click();
+        const href=await page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'}).getAttribute('href');assert.ok(decodeURIComponent(href).includes('Спеть любимую песню'));
+        assert.equal(await page.locator('#house .story-window').count(),25);
+        await page.getByLabel('Предпросмотр всех уроков').check();await page.locator('#house .story-window').first().click();await page.getByRole('button',{name:'Выполнено — зажечь ноту'}).click();assert.equal(await page.locator('#house .story-window.done').count(),1);
+        await page.close();console.log('PASS',name,width);
+      }
+    }finally{await browser.close();}
+  }
+}finally{server.kill();}
