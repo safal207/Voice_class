@@ -35,22 +35,25 @@ try{
         await page.screenshot({path:'artifacts/'+name+'-'+width+'.png'});
         await page.emulateMedia({colorScheme:'dark'});await assertStory(page,hero,name+' dark '+width);await page.emulateMedia({colorScheme:'light'});
         assert.match(await cta.getAttribute('href'),/^https:\/\/t\.me\/Sunrise1604\?text=/);await page.locator('#lessons').getByRole('button',{name:'Хочу познакомиться с преподавателем ↗'}).click();await page.locator('dialog[open]').waitFor();await page.getByRole('button',{name:'Закрыть',exact:true}).click();
-        const gallery=page.locator('.gallery-track');assert.equal(await gallery.locator('figure').count(),4);await page.getByRole('button',{name:'Следующая фотография'}).click();await page.waitForFunction(()=>document.querySelector('.gallery-track').scrollLeft>0);assert.match(await page.locator('#start').getByRole('link',{name:'Записаться на занятие ↗'}).getAttribute('href'),/^https:\/\/t\.me\//);
+        const gallery=page.locator('.gallery-track');assert.equal(await gallery.locator('figure').count(),4);await page.getByRole('button',{name:'Следующая фотография'}).click();await page.waitForFunction(()=>document.querySelector('.gallery-track').scrollLeft>0);await page.locator('.app-bottom-nav a[href="#journey"]').click();await page.locator('#start').waitFor({state:'visible'});assert.match(await page.locator('#start').getByRole('link',{name:'Записаться на занятие ↗'}).getAttribute('href'),/^https:\/\/t\.me\//);
+        await page.locator('.app-bottom-nav a[href="#feed"]').click();await page.locator('#feed').waitFor({state:'visible'});assert.equal(await page.locator('#intro').isVisible(),false);assert.equal(await page.locator('.app-bottom-nav a[aria-current=page]').getAttribute('href'),'#feed');
         const post=page.locator('#post-voice-dream');assert.equal(await page.locator('.feed-post').count(),3);assert.equal(await post.locator('.feed-slide').count(),4);await post.getByRole('button',{name:'Следующая карточка: 4 повода начать петь'}).click();await page.waitForFunction(()=>document.querySelector('#post-voice-dream .feed-counter').textContent==='2/4');assert.equal(await page.locator('#post-voice-breath .feed-counter').textContent(),'1/4');
         await post.getByRole('button',{name:'Карточка 4: 4 повода начать петь',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#post-voice-dream .feed-counter').textContent==='4/4');
         await post.getByRole('button',{name:'Нравится: 4 повода начать петь'}).click();assert.equal(await post.getByRole('button',{name:'Нравится: 4 повода начать петь'}).getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#post-voice-breath').getByRole('button',{name:'Нравится: Три минуты для знакомства с голосом'}).getAttribute('aria-pressed'),'false');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('voice-by-ira-feed-v1'))['voice-dream']),true);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'feed overflow');
         await post.getByRole('link',{name:'Подобрать занятия →',exact:true}).click();assert.equal(await page.evaluate(()=>location.hash),'#journey');
+        await page.locator('.app-bottom-nav a[href="#basics"]').click();await page.locator('#basics').waitFor({state:'visible'});
         const basics=page.locator('#basics');assert.equal(await basics.locator('progress').getAttribute('value'),'0');assert.equal(await basics.locator('.game-node:disabled').count(),4);assert.ok(await basics.getByRole('button',{name:'Дышать спокойно, без усилия',exact:true}).isDisabled());await basics.getByRole('button',{name:'Я попробовал(а)',exact:true}).click();await basics.getByRole('button',{name:'Набрать как можно больше воздуха',exact:true}).click();assert.match(await basics.locator('.basic-feedback').textContent(),/Не совсем/);assert.equal(await basics.locator('progress').getAttribute('value'),'0');await basics.getByRole('button',{name:'Дышать спокойно, без усилия',exact:true}).click();await basics.getByRole('button',{name:'Завершить урок',exact:true}).click();assert.equal(await basics.locator('progress').getAttribute('value'),'1');assert.equal(await basics.locator('.game-node:disabled').count(),3);assert.equal(await basics.locator('.game-node.game-done').count(),1);assert.match(await basics.locator('.game-celebration').textContent(),/\+1 музыкальная нота/);assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('voice-by-ira-basics-v1'))),['breath']);await basics.getByRole('button',{name:'Следующий урок →',exact:true}).click();assert.equal(await basics.locator('#basic-lesson-title').textContent(),'Высота звука');assert.equal(await basics.locator('.game-celebration').count(),0);assert.ok(await basics.locator('.basic-options').getByRole('button',{name:'Высота звука',exact:true}).isDisabled());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'basics overflow');
 
 
+        await page.locator('.app-bottom-nav a[href="#journey"]').click();await page.locator('#journey').waitFor({state:'visible'});
         assert.equal(await page.locator('.route-options .visual-answer svg').count(),6);
         assert.ok(await page.locator('#studio .studio-mic svg').count());
         await page.getByRole('button',{name:'Спеть любимую песню',exact:true}).click();
         await page.getByRole('button',{name:'Никогда не занимался вокалом',exact:true}).click();
         await page.getByRole('button',{name:'Хочу понять технику',exact:true}).click();
         const href=await page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'}).getAttribute('href');assert.ok(decodeURIComponent(href).includes('Спеть любимую песню'));const routeLink=page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'});assert.equal(await routeLink.getAttribute('target'),null);const draft=page.locator('#route-draft');assert.equal(await draft.inputValue(),new URL(href).searchParams.get('text'));const native=await page.getByRole('link',{name:'Открыть в приложении Telegram',exact:true}).getAttribute('href');assert.equal(new URL(native).searchParams.get('text'),await draft.inputValue());assert.equal(new URL(native).searchParams.get('domain'),'Sunrise1604');assert.equal(await page.getByRole('link',{name:'Открыть чат @Sunrise1604'}).getAttribute('href'),'https://t.me/Sunrise1604');
-        assert.equal(await page.locator('#house .story-window').count(),25);
+        await page.locator('.app-bottom-nav a[href="#top"]').click();await page.locator('.app-home-menu').waitFor({state:'visible'});await page.locator('.app-home-menu a[href="#house"]').click();await page.locator('#house').waitFor({state:'visible'});assert.equal(await page.locator('#house .story-window').count(),25);
         await page.getByLabel('Предпросмотр всех уроков').check();await page.locator('#house .story-window').first().click();await page.getByRole('button',{name:'Выполнено — зажечь ноту'}).click();assert.equal(await page.locator('#house .story-window.done').count(),1);
         await page.close();console.log('PASS',name,width);
       }
@@ -67,10 +70,10 @@ try{
       await assertStory(page,hero,device);
       const viewport=page.viewportSize();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'iPhone overflow '+device);
-      const sticky=page.locator('.mobile-booking').getByRole('link',{name:'Записаться ↗'});
+      const sticky=page.locator('.mobile-booking').getByRole('link',{name:'Запись',exact:true});
       const bounds=await sticky.boundingBox();assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=viewport.height+1&&bounds.height>=44,'iPhone booking bounds '+device);
       await page.screenshot({path:'artifacts/'+device.replaceAll(' ','-')+'.png'});
-      assert.match(await sticky.getAttribute('href'),/^https:\/\/t\.me\/Sunrise1604\?text=/);await page.locator('#lessons').getByRole('button',{name:'Хочу познакомиться с преподавателем ↗'}).tap();
+      assert.equal(await sticky.getAttribute('href'),'#journey');await page.locator('#lessons').getByRole('button',{name:'Хочу познакомиться с преподавателем ↗'}).tap();
       await page.locator('dialog[open]').waitFor();
       assert.ok(await page.locator('dialog[open]').getByRole('link',{name:'Написать в Telegram ↗',exact:true}).isVisible());
       await page.getByRole('button',{name:'Закрыть',exact:true}).tap();
@@ -80,6 +83,7 @@ try{
       await page.getByRole('button',{name:'Никогда не занимался вокалом',exact:true}).tap();
       await page.getByRole('button',{name:'Хочу понять технику',exact:true}).tap();
       await page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'}).waitFor();assert.ok((await page.locator('#route-draft').inputValue()).includes('Спеть любимую песню'));await page.getByRole('button',{name:'Скопировать сообщение',exact:true}).tap();await page.waitForFunction(()=>document.querySelector('.route-handoff [role=status]').textContent.length>0);
+      await page.goto(base+'#post-voice-song');await page.locator('#post-voice-song').waitFor({state:'visible'});assert.equal(await page.locator('#intro').isVisible(),false);assert.equal(await page.locator('.app-bottom-nav a[aria-current=page]').getAttribute('href'),'#feed');
       await page.close();
       console.log('PASS iPhone profile',device,viewport.width,viewport.height);
     }
