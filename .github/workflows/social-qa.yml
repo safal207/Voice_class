@@ -26,6 +26,14 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: node tests/mobile-browser.mjs
+      - name: Performance gate
+        run: node scripts/performance-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-report
+          path: artifacts/performance.json
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
