@@ -167,6 +167,24 @@ export function makeApp(React, lessons, portrait) {
     confirmBasicPractice(){this.setState({basicsPractice:true});}
     answerBasic(index){const lesson=basics[this.state.basicsIndex];if(!lesson||!Number.isInteger(index)||index<0||index>=lesson.options.length||!this.state.basicsPractice||this.state.basicsAnswer===lesson.answer)return;this.setState({basicsAnswer:index});}
     completeBasic(){const l=basics[this.state.basicsIndex];if(!l||!this.basicUnlocked(this.state.basicsIndex)||!this.state.basicsPractice||this.state.basicsAnswer!==l.answer||this.state.basicsDone.includes(l.id))return;this.setState(s=>({basicsDone:Array.from(new Set([...s.basicsDone,l.id])),basicsCelebrate:l.id}),()=>{try{localStorage.setItem(basicsKey,JSON.stringify(this.state.basicsDone));}catch{}});}
+    musicalMedallion(index){
+      const drawings=[
+        [h('path',{d:'M16 28h23c13 0 13-16 3-16-5 0-8 3-8 6'}),h('path',{d:'M12 37h37c13 0 13 16 3 16-5 0-8-3-8-6'}),h('path',{d:'M21 45h12'})],
+        [h('path',{d:'M28 48V19l25-6v29M28 28l25-6'}),h('ellipse',{cx:21,cy:49,rx:9,ry:6,fill:'currentColor',stroke:'none'}),h('ellipse',{cx:46,cy:43,rx:9,ry:6,fill:'currentColor',stroke:'none'})],
+        [h('path',{d:'M17 53 28 12h16l12 41z'}),h('path',{d:'M36 42 48 20M29 36h9M23 47h25'}),h('circle',{cx:48,cy:20,r:3,fill:'currentColor'})],
+        [h('path',{d:'M8 36h8l6-14 8 28 8-36 8 28 6-12h11'}),h('path',{d:'M19 58h35M19 10h35',opacity:.45})],
+        [h('path',{d:'M13 18q22 11 44 0v16c0 16-12 24-22 26-10-2-22-10-22-26z'}),h('path',{d:'M21 32q5-6 10 0M41 32q5-6 10 0M25 42q11 13 22 0'})]
+      ];
+      return h('svg',{viewBox:'0 0 72 72',fill:'none',stroke:'currentColor',strokeWidth:3.5,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},...drawings[index].map((node,i)=>React.cloneElement?React.cloneElement(node,{key:i}):node));
+    }
+    renderMusicStaff(){
+      const earned=this.state.basicsDone.length;
+      return h('div',{className:'music-staff','aria-label':'Музыкальная коллекция: '+earned+' из '+basics.length+' нот'},
+        h('div',{className:'staff-title'},h('strong',null,'Твоя музыкальная коллекция'),h('small',null,'Одна нота за каждый пройденный урок')),
+        h('svg',{viewBox:'0 0 320 88',className:'staff-graphic','aria-hidden':true},
+          ...[24,34,44,54,64].map(y=>h('line',{key:y,x1:15,y1:y,x2:305,y2:y,stroke:'#b89b70',strokeWidth:1,opacity:.65})),
+          ...[0,1,2,3,4].map(i=>h('g',{key:i,className:i<earned?'staff-note staff-note-earned':'staff-note staff-note-empty',transform:'translate('+(42+i*58)+' '+(64-i*5)+')'},h('ellipse',{cx:0,cy:0,rx:8,ry:5,transform:'rotate(-22)',fill:i<earned?'#b47b22':'none',stroke:i<earned?'#895914':'#b89b70',strokeWidth:1.6}),h('path',{d:'M7 -2V-28l8 5',fill:'none',stroke:i<earned?'#895914':'#b89b70',strokeWidth:2,strokeLinecap:'round'}))))));
+    }
     renderBasics(){
       const s=this.state,l=basics[s.basicsIndex],done=s.basicsDone.includes(l.id),correct=s.basicsAnswer===l.answer,all=s.basicsDone.length===basics.length;
       return h('section',{id:'basics',className:'vocal-basics','aria-labelledby':'basics-title'},
@@ -174,12 +192,13 @@ export function makeApp(React, lessons, portrait) {
         h('h2',{id:'basics-title'},'Основы вокала'),
         h('p',null,'Пять коротких уроков: узнай принцип, попробуй и проверь понимание. Проходи в своём темпе.'),
         h('div',{className:'basics-progress game-progress'},h('div',{className:'game-progress-label'},h('strong',null,'Пройдено '+s.basicsDone.length+' из '+basics.length),h('span',{className:'game-notes','aria-label':'Получено нот: '+s.basicsDone.length},'♫ '+s.basicsDone.length)),h('div',{className:'game-progress-track','aria-hidden':true},h('div',{style:{width:(100*s.basicsDone.length/basics.length)+'%'}})),h('progress',{value:s.basicsDone.length,max:basics.length,'aria-label':'Прогресс основ вокала'})),
+        this.renderMusicStaff(),
         h('div',{className:'basics-topics game-path',role:'group','aria-label':'Выбрать урок'},basics.map((v,i)=>{
           const finished=s.basicsDone.includes(v.id),open=this.basicUnlocked(i),selected=i===s.basicsIndex;
-          return h('button',{key:v.id,type:'button',className:'game-node game-tone-'+i+(finished?' game-done':'')+(selected?' game-current':''),disabled:!open,'aria-pressed':selected,'aria-label':v.title+(finished?', пройден':open?', доступен':', пока закрыт'),onClick:()=>this.selectBasic(i)},h('span',{className:'game-disc','aria-hidden':true},finished?'✓':open?this.studioIcon(v.icon):h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},h('rect',{x:5,y:10,width:14,height:11,rx:2}),h('path',{d:'M8 10V7a4 4 0 0 1 8 0v3'}))),h('strong',null,v.title),h('small',null,finished?'Пройден':selected?'Сейчас':open?'Открыт':'После предыдущего'));
+          return h('button',{key:v.id,type:'button',className:'game-node game-tone-'+i+(finished?' game-done':'')+(selected?' game-current':''),disabled:!open,'aria-pressed':selected,'aria-label':v.title+(finished?', пройден':open?', доступен':', пока закрыт'),onClick:()=>this.selectBasic(i)},h('span',{className:'game-disc','aria-hidden':true},this.musicalMedallion(i),h('span',{className:'medallion-state'},finished?'✓':open?'':h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},h('rect',{x:5,y:10,width:14,height:11,rx:2}),h('path',{d:'M8 10V7a4 4 0 0 1 8 0v3'})))),h('strong',null,v.title),h('small',null,finished?'Пройден':selected?'Сейчас':open?'Открыт':'После предыдущего'));
         })),
         h('article',{className:'basics-card game-lesson game-tone-'+s.basicsIndex,key:l.id,'aria-labelledby':'basic-lesson-title'},
-          h('div',{className:'basic-heading game-heading'},h('div',{className:'basic-icon','aria-hidden':true},this.studioIcon(l.icon)),h('div',null,h('small',null,'УРОК '+(s.basicsIndex+1)+' / '+basics.length),h('h3',{id:'basic-lesson-title'},l.title))),
+          h('div',{className:'basic-heading game-heading'},h('div',{className:'basic-icon','aria-hidden':true},this.musicalMedallion(s.basicsIndex)),h('div',null,h('small',null,'УРОК '+(s.basicsIndex+1)+' / '+basics.length),h('h3',{id:'basic-lesson-title'},l.title))),
           h('div',{className:'basic-theory'},h('h4',null,'01 · Узнай'),h('p',null,l.theory)),
           h('div',{className:'basic-practice'},h('h4',null,'02 · Попробуй'),h('p',null,l.practice),l.lab&&h('a',{href:'#lab'},'Открыть музыкальную лабораторию →'),h('button',{type:'button',className:'basic-action',disabled:s.basicsPractice,onClick:()=>this.confirmBasicPractice()},s.basicsPractice?'✓ Практика отмечена':'Я попробовал(а)')),
           h('div',{className:'basic-quiz'},h('h4',null,'03 · Проверь себя'),h('p',null,l.question),!s.basicsPractice&&h('p',{className:'basic-hint'},'Сначала отметь практику.'),h('div',{className:'basic-options',role:'group','aria-label':l.question},l.options.map((label,i)=>h('button',{key:i,type:'button',disabled:!s.basicsPractice||correct,'aria-pressed':s.basicsAnswer===i,className:s.basicsAnswer===i?(correct?'basic-correct':'basic-retry'):'',onClick:()=>this.answerBasic(i)},label))),

@@ -49,3 +49,6 @@ Five introductory lessons on breath, pitch, rhythm, diction and expression. Each
 
 ## VOCAL-019 — Gamified Basics
 Original musical path with five distinct accent colors, tactile buttons, animated progress, correct/retry feedback and finite note celebration. One note per unique completed lesson (derived from the existing progress, not a separate currency). Sequential unlock, previously completed lessons remain revisitable including non-contiguous saved progress. No loss of progress, daily pressure, automatic audio, or indefinite animation. Reduced motion respected. Tests cover gated levels, one-time reward and progress, existing mobile checks retained. No teacher approval or real-device review claimed.
+
+### VOCAL-019 visual refinement — Musical Jewelry
+Five original vector medallions with enamel-like gradients, metallic bezels, dimensional shading and distinct lesson imagery. Completed medals retain their symbol and gain a gold bezel. Five-note staff reflects the number of unique lessons already completed. All decorative graphics are CSS/SVG, no external assets, no new reward currency. Reduced-motion behavior retained. New unit test checks distinct emblem geometry and exact earned-note state.
