@@ -21,6 +21,15 @@ export function makeApp(React, lessons, portrait) {
       ['Начни с одной фразы','Послушай короткий фрагмент, затем попробуй напеть его в удобном темпе.'],
       ['Давай обсудим твою песню','Выбери цель в личном маршруте и познакомься с Ириной.']]}
   ];
+  const basics=[
+    {id:'breath',title:'Дыхание',icon:'joy',theory:'Для начала достаточно спокойного естественного дыхания. Не нужно набирать воздух через силу или задерживать дыхание.',practice:'Устройся удобно, сделай несколько обычных вдохов и выдохов. Остановись, если появится дискомфорт.',question:'Как начать знакомство с дыханием?',options:['Набрать как можно больше воздуха','Дышать спокойно, без усилия','Задержать дыхание надолго'],answer:1,explanation:'Спокойное дыхание без усилия — подходящий первый шаг. Индивидуальные дыхательные упражнения лучше обсудить с педагогом.'},
+    {id:'pitch',title:'Высота звука',icon:'song',theory:'Высота звука — то, насколько низким или высоким он воспринимается. Громкость — другое свойство звука.',practice:'Послушай две ноты в музыкальной лаборатории. Сравни их высоту, не обязательно повторять голосом.',question:'Что изменяется, когда нота становится выше?',options:['Только громкость','Только длительность','Высота звука'],answer:2,explanation:'Высота и громкость независимы: высокую ноту можно спеть тихо, а низкую — громче.',lab:true},
+    {id:'rhythm',title:'Ритм',icon:'active',theory:'Ритм — организация звуков и пауз во времени. Пульс помогает держать равномерное движение.',practice:'Отбей четыре спокойных равномерных удара ладонью или пальцем. Можно воспользоваться инструментом ритма в лаборатории.',question:'Что помогает почувствовать равномерный пульс?',options:['Повторять удары через примерно равные интервалы','Каждый раз резко менять темп','Петь только громкие звуки'],answer:0,explanation:'Равномерные интервалы помогают почувствовать пульс. Ритмический рисунок может быть разнообразнее.',lab:true},
+    {id:'diction',title:'Дикция',icon:'emotion',theory:'Дикция помогает слушателю различать слова. Чёткость речи не требует напряжения челюсти или чрезмерной громкости.',practice:'Произнеси одну короткую фразу из любимой песни в обычном разговорном темпе, затем повтори чуть медленнее.',question:'Что важно при знакомстве с дикцией?',options:['Сильно сжимать челюсть','Произносить слова понятно, без лишнего напряжения','Ускоряться любой ценой'],answer:1,explanation:'Понятное и комфортное произнесение слов важнее скорости и громкости.'},
+    {id:'expression',title:'Выразительность',icon:'dream',theory:'Музыкальная выразительность связана со смыслом текста, фразировкой и изменением динамики. Не существует единственного правильного чувства для песни.',practice:'Прочитай одну строку песни с двумя разными эмоциональными оттенками. Не нужно петь, если не хочется.',question:'Как исследовать выразительность?',options:['Всегда петь одинаково громко','Копировать чужую манеру без изменений','Попробовать разные интонации и подумать о смысле слов'],answer:2,explanation:'Разные интонации помогают исследовать смысл и собственную интерпретацию.'}
+  ];
+  const basicsKey='voice-by-ira-basics-v1';
+  const loadBasics=()=>{try{const values=JSON.parse(localStorage.getItem(basicsKey)||'[]');return Array.isArray(values)?basics.filter(l=>values.includes(l.id)).map(l=>l.id):[];}catch{return [];}};
   const feedStorage='voice-by-ira-feed-v1';
   const loadFeedLikes=()=>{try{const value=JSON.parse(localStorage.getItem(feedStorage)||'{}');return Object.fromEntries(feedPosts.map(p=>[p.id,value?.[p.id]===true]));}catch{return {};}};
   const chapters=[{title:'Первые звуки',start:0,end:6,symbol:'✧',theme:'breath'},{title:'Комната голоса',start:6,end:13,symbol:'♫',theme:'voice'},{title:'Музыкальная гостиная',start:13,end:20,symbol:'♥',theme:'emotion'},{title:'Чердак мечты',start:20,end:25,symbol:'★',theme:'dream'}];
@@ -30,7 +39,7 @@ export function makeApp(React, lessons, portrait) {
   const load=(demo)=>{try {const a=JSON.parse(localStorage.getItem('ira-vocal-react-'+(demo?'demo':'live'))||'[]');return Array.isArray(a)?[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<25))]:[]}catch{return []}};
   const save=(demo,done)=>{try{localStorage.setItem('ira-vocal-react-'+(demo?'demo':'live'),JSON.stringify(done))}catch{}};
   return class App extends React.Component {
-    constructor(props){super(props);this.state={demo:false,done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,leadPhone:'',leadEmail:'',leadConsent:false,leadMarketing:false,leadStatus:'idle',leadError:'',certificate:null,labNote:null,beatTaps:[],goal:'',feeling:'',giftOpen:false,labError:'',galleryReady:[],shareStatus:'',houseNotice:'',galleryIndex:0,feedIndex:{},feedLikes:loadFeedLikes(),feedStatus:{},journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
+    constructor(props){super(props);this.state={demo:false,done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,leadPhone:'',leadEmail:'',leadConsent:false,leadMarketing:false,leadStatus:'idle',leadError:'',certificate:null,labNote:null,beatTaps:[],goal:'',feeling:'',giftOpen:false,labError:'',galleryReady:[],shareStatus:'',houseNotice:'',galleryIndex:0,feedIndex:{},feedLikes:loadFeedLikes(),feedStatus:{},basicsDone:loadBasics(),basicsIndex:0,basicsPractice:false,basicsAnswer:null,journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
     unlocked(i){return this.state.demo||new Date()>=new Date(2026,11,i+1);}
     playChime(){if(!this.state.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ctx=this.audio||(this.audio=new Audio());ctx.resume().then(()=>{[523.25,659.25,783.99].forEach((freq,j)=>{const t=ctx.currentTime+j*.11,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.42);});}).catch(()=>{});}catch{}}
     open(i){if(Number.isInteger(i)&&this.unlocked(i))this.playChime();this.setState({selected:i,practiceEnd:0,practiceRemaining:300},()=>{if(!this.dialog.current.open)this.dialog.current.showModal()});}
@@ -153,6 +162,28 @@ export function makeApp(React, lessons, portrait) {
       try{if(typeof navigator.share==='function'){await navigator.share({title,text:title,url});status('');return;}}catch(e){if(e?.name==='AbortError')return;}
       try{await navigator.clipboard.writeText(title+'\n'+url);status('Ссылка скопирована.');}catch{status('Скопируй ссылку из поля ниже или выбери Telegram.');}
     }
+    selectBasic(index){if(!Number.isInteger(index)||index<0||index>=basics.length)return;this.setState({basicsIndex:index,basicsPractice:false,basicsAnswer:null});}
+    confirmBasicPractice(){this.setState({basicsPractice:true});}
+    answerBasic(index){const lesson=basics[this.state.basicsIndex];if(!lesson||!Number.isInteger(index)||index<0||index>=lesson.options.length||!this.state.basicsPractice||this.state.basicsAnswer===lesson.answer)return;this.setState({basicsAnswer:index});}
+    completeBasic(){const l=basics[this.state.basicsIndex];if(!l||!this.state.basicsPractice||this.state.basicsAnswer!==l.answer)return;this.setState(s=>({basicsDone:Array.from(new Set([...s.basicsDone,l.id]))}),()=>{try{localStorage.setItem(basicsKey,JSON.stringify(this.state.basicsDone));}catch{}});}
+    renderBasics(){
+      const s=this.state,l=basics[s.basicsIndex],done=s.basicsDone.includes(l.id),correct=s.basicsAnswer===l.answer,all=s.basicsDone.length===basics.length;
+      return h('section',{id:'basics',className:'vocal-basics','aria-labelledby':'basics-title'},
+        h('div',{className:'human-kicker'},'VOICE BY IRA / МИНИ-ШКОЛА'),
+        h('h2',{id:'basics-title'},'Основы вокала'),
+        h('p',null,'Пять коротких уроков: узнай принцип, попробуй и проверь понимание. Проходи в своём темпе.'),
+        h('div',{className:'basics-progress'},h('strong',null,'Пройдено '+s.basicsDone.length+' из '+basics.length),h('progress',{value:s.basicsDone.length,max:basics.length,'aria-label':'Прогресс основ вокала'})),
+        h('div',{className:'basics-topics',role:'group','aria-label':'Выбрать урок'},basics.map((v,i)=>h('button',{key:v.id,type:'button','aria-pressed':i===s.basicsIndex,onClick:()=>this.selectBasic(i)},h('span',{'aria-hidden':true},s.basicsDone.includes(v.id)?'✓':String(i+1).padStart(2,'0')),v.title))),
+        h('article',{className:'basics-card',key:l.id,'aria-labelledby':'basic-lesson-title'},
+          h('div',{className:'basic-heading'},h('div',{className:'basic-icon','aria-hidden':true},this.studioIcon(l.icon)),h('div',null,h('small',null,'УРОК '+(s.basicsIndex+1)+' / '+basics.length),h('h3',{id:'basic-lesson-title'},l.title))),
+          h('div',{className:'basic-theory'},h('h4',null,'01 · Узнай'),h('p',null,l.theory)),
+          h('div',{className:'basic-practice'},h('h4',null,'02 · Попробуй'),h('p',null,l.practice),l.lab&&h('a',{href:'#lab'},'Открыть музыкальную лабораторию →'),h('button',{type:'button',className:'basic-action',disabled:s.basicsPractice,onClick:()=>this.confirmBasicPractice()},s.basicsPractice?'✓ Практика отмечена':'Я попробовал(а)')),
+          h('div',{className:'basic-quiz'},h('h4',null,'03 · Проверь себя'),h('p',null,l.question),!s.basicsPractice&&h('p',{className:'basic-hint'},'Сначала отметь практику.'),h('div',{className:'basic-options',role:'group','aria-label':l.question},l.options.map((label,i)=>h('button',{key:i,type:'button',disabled:!s.basicsPractice||correct,'aria-pressed':s.basicsAnswer===i,className:s.basicsAnswer===i?(correct?'basic-correct':'basic-retry'):'',onClick:()=>this.answerBasic(i)},label))),
+          h('p',{className:'basic-feedback',role:'status'},s.basicsAnswer===null?'':correct?l.explanation:'Не совсем. Перечитай объяснение в первом шаге и попробуй другой ответ.')),
+          correct&&h('div',{className:'basic-finish'},h('button',{type:'button',className:'basic-action',disabled:done,onClick:()=>this.completeBasic()},done?'✓ Урок пройден':'Завершить урок'),done&&s.basicsIndex<basics.length-1&&h('button',{type:'button',className:'basic-action',onClick:()=>this.selectBasic(s.basicsIndex+1)},'Следующий урок →'))),
+        all&&h('div',{className:'basics-complete',role:'status'},h('strong',null,'Все пять уроков пройдены!'),h('p',null,'Теперь можно обсудить личный музыкальный маршрут с Ириной.'),h('a',{href:'#journey',className:'basic-action'},'Подобрать занятия →')),
+        h('p',{className:'note'},'Прогресс хранится на этом устройстве. Тест проверяет понимание, а не качество голоса. Упражнения ознакомительные, без записи звука.'));
+    }
     renderFeed(){
       return h('section',{className:'vocal-feed',id:'feed','aria-labelledby':'feed-title'},
         h('div',{className:'human-kicker'},'VOICE BY IRA / МУЗЫКАЛЬНЫЕ ИСТОРИИ'),
@@ -210,11 +241,12 @@ export function makeApp(React, lessons, portrait) {
       const left=this.practiceLeft(),running=!!this.state.practiceEnd&&left>0;
       const pad=n=>String(n).padStart(2,'0');
       return h('div',{className:'site'},
-        h('header',{className:'nav'},h('a',{className:'brand',href:'#top'},h('img',{className:'brand-fox',src:fox,width:44,height:44,alt:''}),h('span',{className:'brand-wordmark'},'voice',h('i',null,' by ira'))),h('nav',{'aria-label':'Навигация'},h('a',{href:'#journey'},'Мой маршрут'),h('a',{href:'#feed'},'Истории'),h('a',{href:'#house'},'Календарь'),h('a',{href:'#lab'},'Практика'),h('a',{href:'#lessons'},'Об авторе'),h('a',{href:'#gift'},'Подарок'),h('a',{href:'#contacts'},'Контакты'),h('a',{href:'#share'},'Поделиться')),h('button',{className:'sound-toggle','aria-pressed':sound,onClick:()=>this.setState(s=>({sound:!s.sound}))},sound?'♫ Звук вкл.':'♪ Звук выкл.')),
+        h('header',{className:'nav'},h('a',{className:'brand',href:'#top'},h('img',{className:'brand-fox',src:fox,width:44,height:44,alt:''}),h('span',{className:'brand-wordmark'},'voice',h('i',null,' by ira'))),h('nav',{'aria-label':'Навигация'},h('a',{href:'#journey'},'Мой маршрут'),h('a',{href:'#feed'},'Истории'),h('a',{href:'#basics'},'Основы'),h('a',{href:'#house'},'Календарь'),h('a',{href:'#lab'},'Практика'),h('a',{href:'#lessons'},'Об авторе'),h('a',{href:'#gift'},'Подарок'),h('a',{href:'#contacts'},'Контакты'),h('a',{href:'#share'},'Поделиться')),h('button',{className:'sound-toggle','aria-pressed':sound,onClick:()=>this.setState(s=>({sound:!s.sound}))},sound?'♫ Звук вкл.':'♪ Звук выкл.')),
         h('main',{id:'top'},
           this.renderHumanHero(),
           this.renderGallery(),
           this.renderFeed(),
+          this.renderBasics(),
           this.renderJourney(),
           this.renderStudio(),
           this.renderHouse(next,today,pad),
