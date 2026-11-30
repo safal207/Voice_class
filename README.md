@@ -31,3 +31,6 @@ GitHub Pages: Settings → Pages → Source → GitHub Actions. Рабочая �
 
 ## VOCAL-013 — Studio Experience
 Original portrait is a cropped user-supplied story screenshot (300px-class WebP, no retouch); source interface is not published. Distinct in-app SVG illustrations for all 13 route choices; virtual microphone/headphones/speakers and user-initiated existing tone playback. No recording, permission request or claim that the pictured studio is a real location. Generated raster reference images are not embedded; the interface uses lightweight vector art instead. Browser tests assert new photo and choice icons.
+
+## VOCAL-014 — portrait and conversion journey
+Approved holiday artwork WebP at public/ira-gallery/voice-by-ira-hero.webp (900x985; expected Git blob SHA 90ed33bc324dcea46e914a392d8f40732ef41cfd). This file must be uploaded before release; CI verifies exact blob bytes. Original photos remain in native swipe gallery. Booking at the hero, bottom, and sticky navigation links directly to the existing Telegram draft; no automatic sending. Based on Zenit Alanya's first-visit CTA and personal introduction journey; no unverified pricing or conversion claims.
