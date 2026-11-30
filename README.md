@@ -64,3 +64,6 @@ Adds independent local likes and native share/clipboard/Telegram fallback for th
 
 ## VOCAL-024 — permanent Advent house navigation
 The Advent music house is a primary December experience, not a generic gift. Add a dedicated House tab to the persistent mobile bottom navigation (six tabs); keep desktop top nav compact. Rename the home shortcut to 'Рождественский музыкальный дом' with '25 окошек · 5 минут в день'. Preserve the hero deep link and all #house/#gift routes, rewards and progress. QA verifies direct one-tap access, active tab, all 25 windows and existing Advent interactions.
+
+## VOCAL-025 — Three primary tabs
+User-approved navigation: Главная / Домик / Учиться. Feed, sharing, booking questionnaire and contacts belong to home; studio and lab belong to learning. Separate house preserved with gift, 25 windows and progress. Existing hashes and deep post/lesson links map to their new parent views. No feature or state deletion. Both desktop and mobile nav contain the three primary destinations. Tests verify panel ownership, links and navigation.
