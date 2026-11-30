@@ -46,3 +46,6 @@ Three authored starter posts, four swipe cards each, with per-post counters, dot
 
 ## VOCAL-018 — vocal basics mini-school
 Five introductory lessons on breath, pitch, rhythm, diction and expression. Each offers theory, optional low-effort practice, a self-reported practice confirmation, one knowledge check, retry feedback and explicit completion. Unique lesson completion is stored locally, separately from Advent and feed reactions. No microphone, automatic voice assessment or claims of mastery. Content is an editorial draft for teacher review. Tests cover gated completion, wrong-answer retry, next lesson, local persistence and layout. Actual device review pending.
+
+## VOCAL-019 — Gamified Basics
+Original musical path with five distinct accent colors, tactile buttons, animated progress, correct/retry feedback and finite note celebration. One note per unique completed lesson (derived from the existing progress, not a separate currency). Sequential unlock, previously completed lessons remain revisitable including non-contiguous saved progress. No loss of progress, daily pressure, automatic audio, or indefinite animation. Reduced motion respected. Tests cover gated levels, one-time reward and progress, existing mobile checks retained. No teacher approval or real-device review claimed.
