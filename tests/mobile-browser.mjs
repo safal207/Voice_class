@@ -36,7 +36,12 @@ try{
         await page.emulateMedia({colorScheme:'dark'});await assertStory(page,hero,name+' dark '+width);await page.emulateMedia({colorScheme:'light'});
         assert.match(await cta.getAttribute('href'),/^https:\/\/t\.me\/Sunrise1604\?text=/);await page.locator('#lessons').getByRole('button',{name:'Хочу познакомиться с преподавателем ↗'}).click();await page.locator('dialog[open]').waitFor();await page.getByRole('button',{name:'Закрыть',exact:true}).click();
         const gallery=page.locator('.gallery-track');assert.equal(await gallery.locator('figure').count(),4);await page.getByRole('button',{name:'Следующая фотография'}).click();await page.waitForFunction(()=>document.querySelector('.gallery-track').scrollLeft>0);assert.match(await page.locator('#start').getByRole('link',{name:'Записаться на занятие ↗'}).getAttribute('href'),/^https:\/\/t\.me\//);
-        await hero.getByRole('link',{name:'Подобрать занятия по моей цели →'}).click();
+        const post=page.locator('#post-voice-dream');assert.equal(await page.locator('.feed-post').count(),3);assert.equal(await post.locator('.feed-slide').count(),4);await post.getByRole('button',{name:'Следующая карточка: 4 повода начать петь'}).click();await page.waitForFunction(()=>document.querySelector('#post-voice-dream .feed-counter').textContent==='2/4');assert.equal(await page.locator('#post-voice-breath .feed-counter').textContent(),'1/4');
+        await post.getByRole('button',{name:'Карточка 4: 4 повода начать петь',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#post-voice-dream .feed-counter').textContent==='4/4');
+        await post.getByRole('button',{name:'Нравится: 4 повода начать петь'}).click();assert.equal(await post.getByRole('button',{name:'Нравится: 4 повода начать петь'}).getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#post-voice-breath').getByRole('button',{name:'Нравится: Три минуты для знакомства с голосом'}).getAttribute('aria-pressed'),'false');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('voice-by-ira-feed-v1'))['voice-dream']),true);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'feed overflow');
+        await post.getByRole('link',{name:'Подобрать занятия →',exact:true}).click();assert.equal(await page.evaluate(()=>location.hash),'#journey');
+
         assert.equal(await page.locator('.route-options .visual-answer svg').count(),6);
         assert.ok(await page.locator('#studio .studio-mic svg').count());
         await page.getByRole('button',{name:'Спеть любимую песню',exact:true}).click();
