@@ -1,0 +1,22 @@
+{
+  "gzipJsKiB": 130,
+  "gzipCssKiB": 35,
+  "heroKiB": 120,
+  "galleryImageKiB": 180,
+  "initialTransferKiB": 750,
+  "medianLcpMs": 4500,
+  "medianFcpMs": 3500,
+  "maxCls": 0.1,
+  "medianTbtMs": 600,
+  "samples": 3,
+  "viewport": {
+    "width": 390,
+    "height": 800
+  },
+  "network": {
+    "latencyMs": 150,
+    "downloadKbps": 1600,
+    "uploadKbps": 750
+  },
+  "cpuSlowdown": 4
+}

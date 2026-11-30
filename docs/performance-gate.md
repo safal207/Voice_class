@@ -1,0 +1,9 @@
+# Performance Gate — VOCAL-020
+
+Runs on pull requests through Social cards build, and on the production build before Pages upload/deployment. A failing performance gate stops the job; branch protection must separately require the PR check if merges also need mandatory enforcement. No branch protection settings are changed.
+
+Initial limits in performance-budget.json are proposed guardrails, not measured baselines. Bundle sizes are summed gzip bytes from Vite JS/CSS, gallery assets use on-disk bytes. Cold mobile lab uses a 390×800 viewport, DPR 2, fresh contexts, Chromium CDP 4× CPU slowdown, 1.6 Mbps download, 750 kbps upload, 150 ms latency, 3 samples. FCP/LCP/TBT-like long-task blocking proxy use median; CLS uses maximum session-window score and transfer bytes use maximum observed navigation/resource transfer. Measurement ends 1.5 s after the load, decoded hero and observed paint metrics. This is bounded synthetic navigation, not field RUM, not Lighthouse, not INP. No claim about real-user p75. Lab TBT proxy covers observed long tasks starting after FCP through sample end, not Lighthouse's TTI window.
+
+Thresholds: gzip JS 130 KiB, CSS 35 KiB, hero 120 KiB, gallery image 180 KiB each, cold initial transfer 750 KiB, median LCP 4500 ms, median FCP 3500 ms, max CLS 0.1, median blocking proxy 600 ms. Tune using first successful CI artifacts; do not silently loosen a failing budget. Real-user targets typically differ from lab guardrails. No new tracking or external network required by measurements.
+
+Report: artifacts/performance.json and Actions job summary. Full sample data, budgets, commit, asset sizes, pass/fail. Run after production build using Playwright 1.56.1 and Chromium installed: node scripts/performance-gate.mjs. No change to learning content, photos or existing functional tests.
