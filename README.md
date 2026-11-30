@@ -55,3 +55,6 @@ Five original vector medallions with enamel-like gradients, metallic bezels, dim
 
 ## VOCAL-021 — Information architecture
 Six hash-addressable views: home, learning, practice, stories, booking and seasonal. Five bottom tabs plus a home shortcut for seasonal content. Existing hashes and deep post links preserved; hidden panels remain mounted so local and in-session progress survives navigation. Home groups the teacher/gallery/FAQ and quick links, booking groups the questionnaire/contacts/final booking, practice groups studio/lab, learning groups basics/method, stories groups feed/share. Existing gift demo and Advent remain accessible. Direct Telegram booking remains on hero and booking page; mobile bottom tab opens the booking view rather than sending a message. Tests add view visibility, active tab and deep-link navigation. Stacked on VOCAL-019 with integrated performance gate; validate combined CI before release.
+
+## VOCAL-022 — remove personal photo gallery
+Removed the entire personal moments photo carousel from the home screen and its unused render/scroll methods. Approved hero, fallback photo, teacher info, educational feed and booking retained. Old #gallery links lead to the teacher section. Image files retained (no deletion). Existing CI/performance thresholds retained; gallery-specific assertions replaced with absence and hero-retention checks.
