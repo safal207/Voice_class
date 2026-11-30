@@ -30,7 +30,7 @@ export function makeApp(React, lessons, portrait) {
   ];
   const basicsKey='voice-by-ira-basics-v1';
   const loadBasics=()=>{try{const values=JSON.parse(localStorage.getItem(basicsKey)||'[]');return Array.isArray(values)?basics.filter(l=>values.includes(l.id)).map(l=>l.id):[];}catch{return [];}};
-  const appNav=[['home','#top','Главная','home'],['learn','#basics','Учиться','learn'],['practice','#lab','Практика','practice'],['stories','#feed','Истории','stories'],['booking','#journey','Запись','booking']];
+  const appNav=[['home','#top','Главная','home'],['seasonal','#house','Домик','house'],['learn','#basics','Учиться','learn'],['practice','#lab','Практика','practice'],['stories','#feed','Истории','stories'],['booking','#journey','Запись','booking']];
   const pageForHash=hash=>{const key=String(hash||'').replace(/^#/,'');if(key==='basics'||basics.some(l=>key==='basics-'+l.id))return 'learn';if(['lab','studio'].includes(key))return 'practice';if(['feed','share'].includes(key)||key.startsWith('post-voice-'))return 'stories';if(['journey','contacts','start'].includes(key))return 'booking';if(['house','gift','advent'].includes(key))return 'seasonal';return 'home';};
   const trainerItems={school:{title:'Основы вокала',hash:'#basics'},lab:{title:'Музыкальная лаборатория',hash:'#lab'},...Object.fromEntries(basics.map(l=>[l.id,{title:'Урок вокала: '+l.title,hash:'#basics-'+l.id}]))};
   const trainerStorage='voice-by-ira-trainer-likes-v1';
@@ -263,15 +263,16 @@ export function makeApp(React, lessons, portrait) {
     }
     appPage(hash){return pageForHash(hash);}
     appIcon(id){
-      const drawings={home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',learn:'M3 7l9-4 9 4-9 4z M6 10v7l6 3 6-3v-7 M21 7v9',practice:'M3 12h3l3-7 4 14 4-10 2 3h2',stories:'M4 5h16v14H4z M9 9l7 3-7 3z',booking:'M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16 M9 16l2 2 4-4',seasonal:'M4 10h16v11H4z M3 6h18v4H3z M12 6v15 M12 6c-9 0-7-8-2-4z M12 6c9 0 7-8 2-4z',teacher:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2'};
+      const drawings={home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',house:'M3 10.5 12 3l9 7.5v10H3z M9 20v-6h6v6',learn:'M3 7l9-4 9 4-9 4z M6 10v7l6 3 6-3v-7 M21 7v9',practice:'M3 12h3l3-7 4 14 4-10 2 3h2',stories:'M4 5h16v14H4z M9 9l7 3-7 3z',booking:'M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16 M9 16l2 2 4-4',seasonal:'M4 10h16v11H4z M3 6h18v4H3z M12 6v15 M12 6c-9 0-7-8-2-4z M12 6c9 0 7-8 2-4z',teacher:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2'};
       return h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:drawings[id]||drawings.home}));
     }
     appNavigation(mobile=false){
-      return h('nav',{className:mobile?'app-bottom-nav':'app-top-nav','aria-label':mobile?'Нижняя навигация':'Основная навигация'},appNav.map(([id,href,label,icon])=>h('a',{key:id,href,'aria-current':this.state.appView===id?'page':undefined,className:'app-nav-item'},this.appIcon(icon),h('span',null,label))));
+      const items=mobile?appNav:appNav.filter(([id])=>id!=='seasonal');
+      return h('nav',{className:mobile?'app-bottom-nav':'app-top-nav','aria-label':mobile?'Нижняя навигация':'Основная навигация'},items.map(([id,href,label,icon])=>h('a',{key:id,href,'aria-current':this.state.appView===id?'page':undefined,className:'app-nav-item'},this.appIcon(icon),h('span',null,label))));
     }
     appPanel(id,...children){return h('div',{className:'app-panel',id:'view-'+id,hidden:this.state.appView!==id,'data-view':id},...children);}
     renderHomeMenu(){
-      const entries=[['#journey','booking','Твой музыкальный маршрут','Персональный опрос'],['#basics','learn','Музыкальная школа','Уроки, уровни, достижения'],['#lab','practice','Практика','Ноты, ритм, виртуальная студия'],['#feed','stories','Истории','Полезные публикации и советы'],['#house','seasonal','Музыкальные подарки','Адвент и сертификат'],['#lessons','teacher','Об Ирине','Методика и индивидуальные занятия']];
+      const entries=[['#journey','booking','Твой музыкальный маршрут','Персональный опрос'],['#basics','learn','Музыкальная школа','Уроки, уровни, достижения'],['#lab','practice','Практика','Ноты, ритм, виртуальная студия'],['#feed','stories','Истории','Полезные публикации и советы'],['#house','house','Рождественский музыкальный дом','25 окошек · 5 минут в день'],['#lessons','teacher','Об Ирине','Методика и индивидуальные занятия']];
       return h('section',{className:'app-home-menu','aria-labelledby':'app-menu-title'},h('div',{className:'human-kicker'},'ТВОЙ ГОЛОС / ТВОЙ ВЫБОР'),h('h2',{id:'app-menu-title'},'С чего начнём?'),h('div',{className:'app-shortcuts'},entries.map(([href,icon,title,description])=>h('a',{key:href,href,className:'app-shortcut app-shortcut-'+icon},h('span',{className:'app-shortcut-icon'},this.appIcon(icon)),h('span',{className:'app-shortcut-copy'},h('strong',null,title),h('small',null,description)),h('span',{className:'app-shortcut-arrow','aria-hidden':true},'›')))));
     }
     render(){
