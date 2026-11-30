@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && python3 scripts/render_social.py && python3 scripts/check_social.py",
     "preview": "vite preview"
   },
   "dependencies": {
