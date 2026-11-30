@@ -294,3 +294,6 @@ section{margin:0 0 64px}.section-heading{display:grid;grid-template-columns:1fr 
 
 /* VOCAL-025: three primary destinations, training inside learning. */
 .learning-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.learning-tools a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none}.app-bottom-nav .app-nav-item{font-size:12px}
+
+/* VOCAL-026 — lightweight video stories inside the home feed */
+.feed-video-stage{min-width:0;background:#241d1b}.feed-video{display:block;width:100%;height:auto;aspect-ratio:20/11;object-fit:cover;background:#241d1b}.feed-video-caption{margin:0;padding:11px 14px 13px;color:#745b50;background:#fff7ec;font-size:13px;line-height:1.5}.feed-post-video .feed-meta{padding-top:10px}.feed-video:focus-visible{outline:2px solid #793c44;outline-offset:-3px}

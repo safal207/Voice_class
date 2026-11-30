@@ -5,7 +5,8 @@ export function makeApp(React, lessons, portrait) {
   const obstacles=[['confidence','Стесняюсь своего голоса'],['technique','Хочу понять технику'],['time','Трудно найти время'],['unknown','Пока не знаю / просто хочу попробовать']];
 
   const feedPosts=[
-    {id:'voice-dream',tag:'ЗНАКОМСТВО',title:'4 повода начать петь',tone:'rose',slides:[
+    {id:'christmas-sheet-music',tag:'РОЖДЕСТВЕНСКАЯ ИСТОРИЯ',title:'Ноты, которые оживают',video:'./ira-stories/voice-story-sheet-music.mp4',poster:'./ira-stories/voice-story-sheet-music.webp',caption:'Тихий рождественский вечер, перелистывание нот и время для музыки.'},
+    {id:'christmas-music-light',tag:'МУЗЫКАЛЬНАЯ АТМОСФЕРА',title:'Музыка в свете огней',video:'./ira-stories/voice-story-christmas-notes.mp4',poster:'./ira-stories/voice-story-christmas-notes.webp',caption:'Открытая нотная тетрадь, огни ёлки и несколько минут для вдохновения.'},    {id:'voice-dream',tag:'ЗНАКОМСТВО',title:'4 повода начать петь',tone:'rose',slides:[
       ['Хочется петь, но ты стесняешься?','Начать можно с любимой мелодии и комфортного для тебя темпа.'],
       ['Мечтаешь спеть любимую песню?','Выбери песню, которая вызывает эмоции. Не обязательно начинать с самой сложной.'],
       ['Хочешь звучать увереннее?','На занятиях можно исследовать свой диапазон и постепенно знакомиться с техникой.'],
@@ -208,15 +209,20 @@ export function makeApp(React, lessons, portrait) {
       return h('section',{className:'vocal-feed',id:'feed','aria-labelledby':'feed-title'},
         h('div',{className:'human-kicker'},'VOICE BY IRA / МУЗЫКАЛЬНЫЕ ИСТОРИИ'),
         h('h2',{id:'feed-title'},'Маленькие открытия для твоего голоса.'),
-        h('p',{className:'feed-intro'},'Листай карточки внутри каждой истории. Найди то, что близко тебе.'),
+        h('p',{className:'feed-intro'},'Смотри видео и листай карточки внутри каждой истории. Найди то, что близко тебе.'),
         h('div',{className:'feed-list'},feedPosts.map(post=>{
           const index=this.state.feedIndex[post.id]||0,liked=!!this.state.feedLikes[post.id],url=this.feedUrl(post.id);
-          return h('article',{className:'feed-post',id:'post-'+post.id,key:post.id,'aria-label':post.title},
-            h('div',{className:'feed-author'},h('img',{src:'./ira-gallery/voice-by-ira-hero.webp',alt:'',width:44,height:44,loading:'lazy'}),h('div',null,h('strong',null,'Voice by Ira'),h('small',null,'Музыкальные заметки')),h('span',{className:'feed-tag'},post.tag)),
-            h('div',{className:'feed-stage'},
+          const media=post.video
+            ?h('div',{className:'feed-video-stage'},
+              h('video',{className:'feed-video',controls:true,playsInline:true,preload:'none',poster:post.poster,width:480,height:264,'aria-label':post.title},h('source',{src:post.video,type:'video/mp4'})),
+              h('p',{className:'feed-video-caption'},post.caption))
+            :h('div',{className:'feed-stage'},
               h('div',{className:'feed-slides',id:'slides-'+post.id,tabIndex:0,role:'region','aria-label':'Карточки: '+post.title,onScroll:e=>this.feedScroll(post.id,e)},post.slides.map(([title,copy],i)=>h('div',{className:'feed-slide feed-tone-'+post.tone,key:i,'aria-label':'Карточка '+(i+1)+' из '+post.slides.length},h('div',{className:'feed-slide-brand'},'VOICE BY IRA'),h('div',{className:'feed-slide-copy'},h('div',{className:'feed-slide-art','aria-hidden':true},this.studioIcon(i===3?'mic':post.id==='voice-breath'?'joy':post.id==='voice-song'?'song':'dream')),h('h3',null,title),h('p',null,copy),i===post.slides.length-1&&h('a',{className:'feed-cta',href:'#journey'},'Подобрать занятия →')),h('div',{className:'feed-slide-footer'},'ТВОЙ ГОЛОС · ТВОЯ ИСТОРИЯ')))),
-              h('span',{className:'feed-counter','aria-live':'polite'},String(index+1)+'/'+post.slides.length)),
-            h('div',{className:'feed-pagination'},h('button',{type:'button',className:'feed-arrow',disabled:index===0,'aria-label':'Предыдущая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index-1)},'‹'),h('div',{className:'feed-dots'},post.slides.map((_,i)=>h('button',{type:'button',key:i,className:'feed-dot','aria-label':'Карточка '+(i+1)+': '+post.title,'aria-current':i===index?'true':undefined,onClick:()=>this.feedGo(post.id,i)},h('span',null)))),h('button',{type:'button',className:'feed-arrow',disabled:index===post.slides.length-1,'aria-label':'Следующая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index+1)},'›')),
+              h('span',{className:'feed-counter','aria-live':'polite'},String(index+1)+'/'+post.slides.length));
+          return h('article',{className:'feed-post'+(post.video?' feed-post-video':''),id:'post-'+post.id,key:post.id,'aria-label':post.title},
+            h('div',{className:'feed-author'},h('img',{src:'./ira-gallery/voice-by-ira-hero.webp',alt:'',width:44,height:44,loading:'lazy'}),h('div',null,h('strong',null,'Voice by Ira'),h('small',null,post.video?'Видеоистория':'Музыкальные заметки')),h('span',{className:'feed-tag'},post.tag)),
+            media,
+            !post.video&&h('div',{className:'feed-pagination'},h('button',{type:'button',className:'feed-arrow',disabled:index===0,'aria-label':'Предыдущая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index-1)},'‹'),h('div',{className:'feed-dots'},post.slides.map((_,i)=>h('button',{type:'button',key:i,className:'feed-dot','aria-label':'Карточка '+(i+1)+': '+post.title,'aria-current':i===index?'true':undefined,onClick:()=>this.feedGo(post.id,i)},h('span',null)))),h('button',{type:'button',className:'feed-arrow',disabled:index===post.slides.length-1,'aria-label':'Следующая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index+1)},'›')),
             h('div',{className:'feed-meta'},h('h3',null,post.title),h('div',{className:'feed-reactions'},h('button',{type:'button','aria-pressed':liked,'aria-label':'Нравится: '+post.title,onClick:()=>this.toggleFeedLike(post.id)},h('span',{'aria-hidden':true},liked?'♥':'♡'),liked?'Нравится':'Лайк'),h('button',{type:'button',onClick:()=>this.shareFeed(post)},'Поделиться ↗'),h('a',{href:'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(post.title),target:'_blank',rel:'noopener noreferrer'},'Telegram')),h('p',{className:'feed-status',role:'status'},this.state.feedStatus[post.id]||''),this.state.feedStatus[post.id]?.startsWith('Скопируй')&&h('input',{className:'feed-link',readOnly:true,value:url,'aria-label':'Ссылка на публикацию'})));
         })),h('p',{className:'note'},'Лайки сохраняются только на твоём устройстве. Общие счётчики и комментарии пока не подключены.'));
     }

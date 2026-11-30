@@ -70,3 +70,6 @@ User-approved navigation: Главная / Домик / Учиться. Feed, sh
 
 ### VOCAL-025 — remove gift certificate
 At the user's request the production React application no longer renders a certificate, contact collection form or demo download. Certificate-specific client logic and configuration meta removed. Legacy #gift and #advent links resolve to the house. Historical standalone docs/index.html is an archived fallback, not the published Vite build; left unchanged. No deletion of Advent notes, decoration rewards, individual booking, learning progress or likes.
+
+## VOCAL-026 — video stories in the home feed
+Added the two user-supplied short Christmas/music clips as independent feed posts: “Ноты, которые оживают” (hands turning sheet music) and “Музыка в свете огней” (open score, treble clef and Christmas lights). H.264/AAC MP4s are optimized for mobile (480×264, 20 fps, about 160 KB each) with lightweight WebP posters. Videos are click-to-play with native controls, playsinline and preload=none; no autoplay. Both reuse existing per-post likes and share links. Existing three swipeable educational posts remain unchanged. QA checks video element properties, static asset delivery, post reactions, share link, mobile layout and no autoplay.
