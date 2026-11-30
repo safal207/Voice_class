@@ -44,7 +44,7 @@ try{
       await page.screenshot({path:'artifacts/'+device.replaceAll(' ','-')+'.png'});
       await sticky.tap();
       await page.locator('dialog[open]').waitFor();
-      assert.ok(await page.getByRole('link',{name:'Написать в Telegram ↗'}).isVisible());
+      assert.ok(await page.locator('dialog[open]').getByRole('link',{name:'Написать в Telegram ↗',exact:true}).isVisible());
       await page.getByRole('button',{name:'Закрыть',exact:true}).tap();
       await hero.getByRole('link',{name:'Подобрать занятия по моей цели →'}).tap();
       await page.getByRole('button',{name:'Спеть любимую песню',exact:true}).tap();
