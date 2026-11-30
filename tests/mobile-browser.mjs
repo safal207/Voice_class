@@ -42,7 +42,7 @@ try{
         await page.getByRole('button',{name:'Спеть любимую песню',exact:true}).click();
         await page.getByRole('button',{name:'Никогда не занимался вокалом',exact:true}).click();
         await page.getByRole('button',{name:'Хочу понять технику',exact:true}).click();
-        const href=await page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'}).getAttribute('href');assert.ok(decodeURIComponent(href).includes('Спеть любимую песню'));
+        const href=await page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'}).getAttribute('href');assert.ok(decodeURIComponent(href).includes('Спеть любимую песню'));const routeLink=page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'});assert.equal(await routeLink.getAttribute('target'),null);const draft=page.locator('#route-draft');assert.equal(await draft.inputValue(),new URL(href).searchParams.get('text'));const native=await page.getByRole('link',{name:'Открыть в приложении Telegram',exact:true}).getAttribute('href');assert.equal(new URL(native).searchParams.get('text'),await draft.inputValue());assert.equal(new URL(native).searchParams.get('domain'),'Sunrise1604');assert.equal(await page.getByRole('link',{name:'Открыть чат @Sunrise1604'}).getAttribute('href'),'https://t.me/Sunrise1604');
         assert.equal(await page.locator('#house .story-window').count(),25);
         await page.getByLabel('Предпросмотр всех уроков').check();await page.locator('#house .story-window').first().click();await page.getByRole('button',{name:'Выполнено — зажечь ноту'}).click();assert.equal(await page.locator('#house .story-window.done').count(),1);
         await page.close();console.log('PASS',name,width);
@@ -72,7 +72,7 @@ try{
       await page.getByRole('button',{name:'Спеть любимую песню',exact:true}).tap();
       await page.getByRole('button',{name:'Никогда не занимался вокалом',exact:true}).tap();
       await page.getByRole('button',{name:'Хочу понять технику',exact:true}).tap();
-      await page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'}).waitFor();
+      await page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'}).waitFor();assert.ok((await page.locator('#route-draft').inputValue()).includes('Спеть любимую песню'));await page.getByRole('button',{name:'Скопировать сообщение',exact:true}).tap();await page.waitForFunction(()=>document.querySelector('.route-handoff [role=status]').textContent.length>0);
       await page.close();
       console.log('PASS iPhone profile',device,viewport.width,viewport.height);
     }

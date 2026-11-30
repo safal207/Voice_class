@@ -229,3 +229,6 @@ section{margin:0 0 64px}.section-heading{display:grid;grid-template-columns:1fr 
   .story-hero p{font-size:12px}
   .story-hero .human-primary{min-height:44px}
 }
+
+/* VOCAL-016 — explicit Telegram draft handoff, visible fallback without popups */
+.route-handoff{display:grid;gap:8px;min-width:0;margin-top:12px}.route-handoff .human-primary{width:100%;min-height:48px;color:#fff7e7;background:#793c44}.handoff-instruction{font-size:13px;line-height:1.45;color:#5a4140;margin:0}.route-native,.route-phone{display:flex;align-items:center;min-height:44px;color:#793c44;text-decoration:underline;text-underline-offset:3px;font-size:13px}.route-handoff .route-message{margin:0;padding:12px;background:#faf1e4;border:1px solid #d5b9a2;border-radius:10px;display:grid;gap:8px}.route-message label{font-size:12px;color:#543a36}.route-message textarea{display:block;width:100%;min-height:120px;padding:10px;font:14px/1.45 system-ui;color:#402a28;background:#fffaf0;border:1px solid #bca08a;border-radius:6px;resize:vertical;user-select:text;white-space:pre-wrap}.route-copy-button{min-height:44px;border:1px solid #793c44;border-radius:8px;background:#fff9ee;color:#793c44;font-weight:650;font-size:14px}.route-handoff [role=status]{font-size:12px;margin:0;color:#63333a}.route-handoff [role=status]:empty{display:none}
