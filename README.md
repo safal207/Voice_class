@@ -58,3 +58,6 @@ Six hash-addressable views: home, learning, practice, stories, booking and seaso
 
 ## VOCAL-022 — remove personal photo gallery
 Removed the entire personal moments photo carousel from the home screen and its unused render/scroll methods. Approved hero, fallback photo, teacher info, educational feed and booking retained. Old #gallery links lead to the teacher section. Image files retained (no deletion). Existing CI/performance thresholds retained; gallery-specific assertions replaced with absence and hero-retention checks.
+
+## VOCAL-023 — Trainer sharing and compact app menu
+Adds independent local likes and native share/clipboard/Telegram fallback for the mini-school, each lesson and the music laboratory. Share URLs contain only public section or lesson IDs, never personal progress or answers. Locked lesson links open the school without bypassing sequential access. Menu labels and compact list styling follow the supplied screenshot; five bottom tabs retained. Mobile level path becomes vertical and alternating, with original enamel medallions. No fake social counts or backend. Tests cover local reactions, share links and mobile path geometry. Real device/system share review pending.
