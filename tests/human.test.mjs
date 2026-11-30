@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeApp} from '../src/app.js';
+import {lessons} from '../src/lessons.js';
+const React={Component:class{setState(v,cb){Object.assign(this.state,typeof v==='function'?v(this.state):v);if(cb)cb();}},createElement:(type,props,...children)=>({type,props:props||{},children})};
+const instance=()=>new (makeApp(React,lessons,'portrait.webp'))({});
+function nodes(root,fn){const found=[];function walk(n){if(Array.isArray(n)){n.forEach(walk);return;}if(!n||typeof n!=='object')return;if(fn(n))found.push(n);walk(n.children);}walk(root);return found;}
+test('human hero uses original photo, clear booking and route',()=>{const x=instance(),h=x.renderHumanHero();assert.match(nodes(h,n=>n.type==='img')[0].props.src,/ira-gallery/);assert.ok(nodes(h,n=>n.type==='button'&&n.props.className==='human-primary').length);assert.ok(nodes(h,n=>n.props.href==='#journey').length);assert.ok(nodes(h,n=>n.props.href==='#house').length);assert.equal(nodes(h,n=>n.props.className==='countdown').length,0);});
+test('route requires all answers and creates goal-specific suggestion',()=>{const x=instance();assert.equal(x.routeResult(),null);x.chooseRoute('goal','song',1);assert.equal(x.routeResult(),null);x.chooseRoute('experience','new',2);x.chooseRoute('obstacle','technique',3);const r=x.routeResult();assert.equal(r.goal,'Спеть любимую песню');assert.match(r.message,/стоимость и время/);assert.equal(r.steps.length,3);assert.ok(nodes(x.renderJourney(),n=>n.props.href?.startsWith('https://t.me/Sunrise1604?text=')).length);x.resetRoute();assert.equal(x.routeResult(),null);assert.equal(x.state.journeyStep,0);});
+test('all 72 goal/experience/need combinations produce a route',()=>{const x=instance();for(const goal of ['joy','song','confidence','emotion','dream','stage'])for(const experience of ['new','return','active'])for(const obstacle of ['confidence','technique','time','unknown']){x.setState({goal,experience,obstacle});assert.equal(x.routeResult().steps.length,3);}});
+test('house remains separate and keeps countdown',()=>{const x=instance(),h=x.render();assert.equal(nodes(h,n=>n.props.id==='house').length,1);assert.equal(nodes(h,n=>n.props.className==='advent-clock').length,1);assert.equal(nodes(h,n=>n.props.className==='mobile-booking').length,1);});
