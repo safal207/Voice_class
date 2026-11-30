@@ -1,4 +1,4 @@
-import {chromium,firefox,webkit} from 'playwright';
+import {chromium,firefox,webkit,devices} from 'playwright';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
@@ -29,4 +29,30 @@ try{
       }
     }finally{await browser.close();}
   }
+  const iphoneBrowser=await webkit.launch({headless:true});
+  try{
+    for(const device of ['iPhone SE','iPhone 13','iPhone 14 Pro Max']){
+      assert.ok(devices[device],'Missing device profile '+device);
+      const page=await iphoneBrowser.newPage({...devices[device],reducedMotion:'reduce'});
+      await page.goto(base);
+      const hero=page.locator('.human-hero');await hero.waitFor();
+      await hero.locator('img').evaluate(img=>img.decode());
+      const viewport=page.viewportSize();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'iPhone overflow '+device);
+      const sticky=page.locator('.mobile-booking').getByRole('button',{name:'Записаться ↗'});
+      const bounds=await sticky.boundingBox();assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=viewport.height+1&&bounds.height>=44,'iPhone booking bounds '+device);
+      await page.screenshot({path:'artifacts/'+device.replaceAll(' ','-')+'.png'});
+      await sticky.tap();
+      await page.locator('dialog[open]').waitFor();
+      assert.ok(await page.getByRole('link',{name:'Написать в Telegram ↗'}).isVisible());
+      await page.getByRole('button',{name:'Закрыть',exact:true}).tap();
+      await hero.getByRole('link',{name:'Подобрать занятия по моей цели →'}).tap();
+      await page.getByRole('button',{name:'Спеть любимую песню',exact:true}).tap();
+      await page.getByRole('button',{name:'Никогда не занимался вокалом',exact:true}).tap();
+      await page.getByRole('button',{name:'Хочу понять технику',exact:true}).tap();
+      await page.getByRole('link',{name:'Обсудить мой маршрут с Ириной ↗'}).waitFor();
+      await page.close();
+      console.log('PASS iPhone profile',device,viewport.width,viewport.height);
+    }
+  }finally{await iphoneBrowser.close();}
 }finally{server.kill();}
