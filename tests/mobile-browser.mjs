@@ -2,6 +2,21 @@ import {chromium,firefox,webkit,devices} from 'playwright';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
+async function assertStory(page,hero,label){
+  const scene=await hero.evaluate(el=>{
+    const img=el.querySelector('img'),media=el.querySelector('.human-photo'),heading=el.querySelector('h1'),cta=el.querySelector('.human-primary'),sticky=document.querySelector('.mobile-booking'),nav=document.querySelector('.nav');
+    const r=img.getBoundingClientRect(),h=el.getBoundingClientRect(),title=heading.getBoundingClientRect(),button=cta.getBoundingClientRect(),style=getComputedStyle(cta);
+    const lum=color=>{const a=color.match(/[0-9.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+    const colors=[lum(style.color),lum(style.backgroundColor)].sort((a,b)=>b-a);
+    const hit=document.elementFromPoint(button.left+button.width/2,button.top+button.height/2);
+    return {image:img.currentSrc,ratio:Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight),fit:getComputedStyle(img).objectFit,mediaBorder:getComputedStyle(media).borderTopWidth,heroBorder:getComputedStyle(el).borderTopWidth,radius:getComputedStyle(el).borderRadius,fullWidth:Math.abs(h.width-innerWidth)<2&&Math.abs(h.left)<2,overlay:title.top<r.bottom&&title.bottom>r.top,top:Math.abs(r.top-h.top)<2,ctaVisible:button.top>=0&&button.bottom<=Math.min(innerHeight,sticky.getBoundingClientRect().top)+1,ctaHit:hit===cta||cta.contains(hit),contrast:(colors[0]+.05)/(colors[1]+.05),navOverlay:getComputedStyle(nav).position==='absolute'};
+  });
+  assert.ok(scene.image.includes('voice-by-ira-hero.webp'),label+' approved image');
+  assert.ok(scene.ratio<.005&&scene.fit==='contain',label+' portrait crop '+JSON.stringify(scene));
+  assert.ok(scene.mediaBorder==='0px'&&scene.heroBorder==='0px'&&scene.radius==='0px'&&scene.fullWidth&&scene.top,label+' full bleed '+JSON.stringify(scene));
+  assert.ok(scene.overlay&&scene.navOverlay,label+' overlay '+JSON.stringify(scene));
+  assert.ok(scene.ctaVisible&&scene.ctaHit&&scene.contrast>=4.5,label+' primary CTA '+JSON.stringify(scene));
+}
 const server=spawn('npm',['run','preview','--','--host','127.0.0.1','--port','4173','--strictPort'],{stdio:'inherit'});
 const base='http://127.0.0.1:4173/';
 try{
@@ -14,9 +29,11 @@ try{
         const page=await browser.newPage({viewport:{width,height:800},reducedMotion:'reduce'});
         await page.goto(base);const hero=page.locator('.human-hero');await hero.waitFor();
         await hero.locator('img').evaluate(img=>img.decode());assert.ok(await hero.locator('img').evaluate(img=>img.naturalWidth>0&&img.currentSrc.includes('voice-by-ira-hero.webp')));
+        await assertStory(page,hero,name+' '+width);
         const cta=hero.getByRole('link',{name:'Записаться на занятие ↗'});const box=await cta.boundingBox();assert.ok(box&&box.y+box.height<=800,'primary CTA below fold '+name+' '+width);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+name+' '+width);
         await page.screenshot({path:'artifacts/'+name+'-'+width+'.png'});
+        await page.emulateMedia({colorScheme:'dark'});await assertStory(page,hero,name+' dark '+width);await page.emulateMedia({colorScheme:'light'});
         assert.match(await cta.getAttribute('href'),/^https:\/\/t\.me\/Sunrise1604\?text=/);await page.locator('#lessons').getByRole('button',{name:'Хочу познакомиться с преподавателем ↗'}).click();await page.locator('dialog[open]').waitFor();await page.getByRole('button',{name:'Закрыть',exact:true}).click();
         const gallery=page.locator('.gallery-track');assert.equal(await gallery.locator('figure').count(),4);await page.getByRole('button',{name:'Следующая фотография'}).click();await page.waitForFunction(()=>document.querySelector('.gallery-track').scrollLeft>0);assert.match(await page.locator('#start').getByRole('link',{name:'Записаться на занятие ↗'}).getAttribute('href'),/^https:\/\/t\.me\//);
         await hero.getByRole('link',{name:'Подобрать занятия по моей цели →'}).click();
@@ -40,6 +57,7 @@ try{
       await page.goto(base);
       const hero=page.locator('.human-hero');await hero.waitFor();
       await hero.locator('img').evaluate(img=>img.decode());
+      await assertStory(page,hero,device);
       const viewport=page.viewportSize();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'iPhone overflow '+device);
       const sticky=page.locator('.mobile-booking').getByRole('link',{name:'Записаться ↗'});
