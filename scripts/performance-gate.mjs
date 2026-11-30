@@ -13,7 +13,7 @@ const check=(name,value,limit)=>{
 };
 const median=values=>values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)];
 const kib=n=>Math.ceil(n/1024*100)/100;
-const root='dist',base='http://127.0.0.1:4178/Voice_class/';
+const root='dist',base='http://127.0.0.1:4178/';
 let server,browser;
 try{
   const files=await readdir(path.join(root,'assets'));
