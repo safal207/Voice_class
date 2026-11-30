@@ -43,3 +43,6 @@ Telegram documents username draft links as https://t.me/<username>?text=<draft_t
 
 ## VOCAL-017 — Social Commerce Feed
 Three authored starter posts, four swipe cards each, with per-post counters, dots, arrow controls, deep links, local like toggles, native share/copy fallback and last-card CTA into the existing route. No external social stats, comments backend or invented audience counts. Starter copy is editorial draft for teacher review; no claims of teaching outcomes. Native horizontal scroll snap preserves vertical page scrolling. Existing hero, gallery, advent, Telegram handoff retained. Browser QA covers independent state, navigation, local persistence and CTA; actual-device swipe and system share need manual validation.
+
+## VOCAL-018 — vocal basics mini-school
+Five introductory lessons on breath, pitch, rhythm, diction and expression. Each offers theory, optional low-effort practice, a self-reported practice confirmation, one knowledge check, retry feedback and explicit completion. Unique lesson completion is stored locally, separately from Advent and feed reactions. No microphone, automatic voice assessment or claims of mastery. Content is an editorial draft for teacher review. Tests cover gated completion, wrong-answer retry, next lesson, local persistence and layout. Actual device review pending.
