@@ -211,8 +211,9 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
     navigateBasic(index){
       if(!this.basicUnlocked(index))return;
       const hash='#basics-'+basics[index].id;
+      this.setState({basicsLinkNotice:''});
+      this.selectBasic(index,{focus:true});
       if(typeof window!=='undefined'&&window.location.hash!==hash)window.location.hash=hash;
-      else this.selectBasic(index,{focus:true});
     }
     confirmBasicPractice(){
       const l=basics[this.state.basicsIndex];
