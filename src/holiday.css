@@ -1,0 +1,171 @@
+/* Holiday edition: pine, cranberry, warm snowfall and brushed brass.
+   Color and texture only: no additional media requests or layout changes. */
+:root {
+  --paper:#f8f2e7;
+  --ink:#21332b;
+  --red:#86243a;
+  --line:#d5c3a5;
+  --green:#18382d;
+  --holiday-snow:#fff8e9;
+  --holiday-pine:#102b22;
+  --holiday-pine-mid:#234637;
+  --holiday-gold:#e9c78e;
+  --holiday-ember:#521627;
+  --holiday-shadow:0 12px 30px #29221710;
+}
+body {
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse at 10% 12rem,#e8d8bc5c,transparent 34rem),
+    radial-gradient(ellipse at 100% 38rem,#c7d4be4a,transparent 34rem),
+    var(--paper);
+}
+.site footer { color:#665245; }
+.site :is(a,button):focus-visible {
+  outline-color:#b78434;
+  box-shadow:0 0 0 2px var(--holiday-snow);
+}
+.site ::selection { background:#e9c78e;color:#292017; }
+
+/* The portrait keeps its original crop. The fade connects it to a pine-green stage. */
+.site>.nav {
+  background:linear-gradient(180deg,#0b201bcf,transparent);
+}
+.site>.nav .sound-toggle {
+  background:#102b22db;
+  border-color:#e9c78e85;
+  color:var(--holiday-snow);
+}
+.app-inner.site>.nav {
+  background:linear-gradient(110deg,#fff8eb,#f0e2ca);
+  border-bottom-color:#b99a66;
+}
+.app-inner.site>.nav .sound-toggle { background:#fff8eb;color:var(--green);border-color:#b99a66; }
+.human-hero.story-hero {
+  background:
+    radial-gradient(ellipse at 23% 32%,#274a36 0%,transparent 52%),
+    var(--holiday-pine);
+}
+.story-hero .human-photo::after {
+  background:
+    linear-gradient(90deg,#102b22 0%,#102b2273 25%,transparent 52%),
+    linear-gradient(180deg,transparent 55%,#102b22 100%);
+}
+.story-hero h1 em { color:#f1ce96; }
+.story-hero :is(.human-secondary,.human-secondary:visited) { color:var(--holiday-snow); }
+.story-hero .human-advent { color:#f5dcad;border-color:#e9c78e62; }
+.story-hero .human-advent small { color:#e7d8bd; }
+.story-hero a.human-primary,.story-hero a.human-primary:visited,
+.final-booking a.human-primary,.final-booking a.human-primary:visited {
+  background-color:#edcd96;
+  background-image:linear-gradient(170deg,#f8e1ae,#e0b779);
+  color:#302018;border-color:#f1d29e;
+  box-shadow:inset 0 1px 0 #fff0cd,0 6px 18px #091a1c24;
+}
+.story-hero a.human-primary:hover,.final-booking a.human-primary:hover {
+  background-color:#f5dcaa;
+  background-image:linear-gradient(170deg,#ffe9bf,#eac68b);
+  color:#302018;
+}
+
+/* Editorial paper on the home screen and velvet green at the invitation. */
+.human-kicker,.vocal-feed .human-kicker { color:#775436; }
+.app-home-menu .app-shortcuts,.feed-post {
+  background:linear-gradient(150deg,#fff8e9,#f7edda);
+  border-color:#ccb48b;
+  box-shadow:var(--holiday-shadow);
+}
+.app-home-menu .app-shortcut-icon {
+  color:#fff1cf;background:linear-gradient(145deg,#2c5742,#173429);
+  border-color:#31513d;
+}
+.app-home-menu .app-shortcut:nth-child(2) .app-shortcut-icon {
+  background:linear-gradient(145deg,#973547,#63182d);border-color:#743244;
+}
+.app-home-menu .app-shortcut:active { background:#eadac0; }
+.feed-post .feed-tag { background:#eddfc3;color:#593e29;border-color:#c6a674; }
+.feed-tone-forest {
+  color:#fff4db;
+  background:radial-gradient(ellipse at 17% 5%,#345a43,transparent 57%),#173329;
+}
+.feed-tone-gold {
+  color:#49331e;
+  background:radial-gradient(ellipse at 80% 6%,#fff5de,transparent 65%),#f1deb3;
+}
+.feed-slide:not(.feed-tone-forest):not(.feed-tone-gold) {
+  color:#fff2dc;
+  background:radial-gradient(ellipse at 14% 12%,#893448,transparent 60%),#581b2d;
+}
+.feed-tone-forest .feed-cta,.feed-slide:not(.feed-tone-gold) .feed-cta {
+  color:#2f2118;background:#f2d69f;border-color:#f2d69f;
+}
+.feed-slide-art { border-color:currentColor; }
+.final-booking {
+  background:
+    radial-gradient(circle at 85% 22%,#edcb8838,transparent 19%),
+    radial-gradient(ellipse at 15% 90%,#294d3a,transparent 65%),
+    var(--holiday-pine);
+  border-color:#9f7849;
+}
+.final-booking .human-kicker { color:#eece98; }
+
+/* One palette, different materials: evergreen canopy, red lacquer, golden windows. */
+.story-stage.calendar-stage {
+  border-color:#b9915c;
+  background:
+    radial-gradient(circle at 9% 12%,#f0ca894f 0 2px,transparent 10px),
+    radial-gradient(circle at 90% 25%,#edbc7e57 0 2px,transparent 13px),
+    radial-gradient(ellipse at 52% 42%,#59604a,#243f32 51%,#0d251d 83%);
+  box-shadow:inset 0 0 55px #091d18a6,0 14px 36px #26362625;
+}
+.story-stage .story-roof {
+  background:repeating-linear-gradient(0deg,#591f30 0 11px,#954457 12px 15px);
+}
+.story-stage .story-house {
+  border-color:#e4c49a;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 22px,#2c10192b 23px 25px),
+    linear-gradient(90deg,#622337,#963e47 50%,#622337);
+}
+.story-house .story-window:not(.locked):not(.done) {
+  color:#4a260f;
+  background:linear-gradient(150deg,#fff1bc,#dfae65);
+}
+.house-window-dialog { background:#fff8eb;color:var(--ink);border-color:#c49c64; }
+.house-window-dialog .lesson-button:not(:disabled) {
+  background:#86243a;color:#fff4e5;border-color:#86243a;
+}
+
+/* Lessons: muted jewel tones instead of saturated purple/blue accents. */
+.game-tone-0 { --game:#27674f;--game-dark:#1b503d;--game-soft:#e4efdf;
+  --gem-light:#d9edbd;--gem-mid:#537c5a;--gem-deep:#254738;--gem-shadow:#17392c; }
+.game-tone-1 { --game:#356375;--game-dark:#254f61;--game-soft:#e1edf0;
+  --gem-light:#c2e0e5;--gem-mid:#548394;--gem-deep:#2c5363;--gem-shadow:#193f51; }
+.game-tone-2 { --game:#99354b;--game-dark:#70243a;--game-soft:#f5e4e6;
+  --gem-light:#ffcfcd;--gem-mid:#a6495b;--gem-deep:#732739;--gem-shadow:#5d1b32; }
+.game-tone-3 { --game:#976436;--game-dark:#72441f;--game-soft:#f5ecd7;
+  --gem-light:#ffe2a5;--gem-mid:#b38046;--gem-deep:#795127;--gem-shadow:#613715; }
+.game-tone-4 { --game:#77515c;--game-dark:#592f3d;--game-soft:#f0e5e9;
+  --gem-light:#ebced7;--gem-mid:#975e73;--gem-deep:#684052;--gem-shadow:#50283c; }
+.game-lesson,.lesson-progress {
+  border-color:#d3bc96;
+  box-shadow:var(--holiday-shadow);
+}
+.game-celebration {
+  background:radial-gradient(ellipse at 70% 4%,#f9e3b2,transparent 73%),#e4eddb;
+  border-color:#c0ac7e;
+  color:#235038;
+}
+.lesson-points { background:#ebd9b0;color:#563c23; }
+.app-tabbar.mobile-booking {
+  background:#fff8e9;border-color:#c5a574;
+  box-shadow:0 -4px 18px #362c2212;
+}
+.app-bottom-nav .app-nav-item[aria-current=page] {
+  background:#efe0c6;color:#6b2435;
+}
+@media(max-width:700px) {
+  .story-hero .human-photo::after {
+    background:linear-gradient(180deg,transparent 33%,#102b2215 45%,#102b22b8 72%,#102b22 100%);
+  }
+}
