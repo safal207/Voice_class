@@ -336,3 +336,4 @@ body:has(.reel-dialog[open]){overflow:hidden}
 .reel-share-state a{color:inherit}
 @media (max-height:520px){.reel-actions{bottom:68px}.reel-author{display:none}.reel-copy p{font-size:11px}.reel-footer{padding-top:2px}.reel-pages{grid-auto-flow:column;justify-content:end}.reel-footer{grid-template-columns:minmax(0,1fr) 93px}}
 .reel-start{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:56px;height:56px;border:1px solid #fff9;border-radius:50%;background:#291b17e8;color:#fff}
+.reel-video.is-primed{opacity:0;pointer-events:none}

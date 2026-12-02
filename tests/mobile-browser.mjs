@@ -43,9 +43,13 @@ try{
         for(let vi=0;vi<2;vi++){
           const video=viewer.locator('video');assert.equal(await video.count(),1);
           assert.equal(await video.getAttribute('preload'),'none');assert.ok(await video.getAttribute('controls')!==null);assert.ok(await video.getAttribute('playsinline')!==null);assert.equal(await video.evaluate(v=>!v.autoplay&&v.paused),true);
-          const src=await video.locator('source').getAttribute('src');const poster=await video.getAttribute('poster');assert.match(src,/^\.\/ira-stories\/.*\.mp4$/);assert.match(poster,/^\.\/ira-stories\/.*\.webp$/);
-          if(name==='chromium'&&width===360){assert.equal((await page.request.get(new URL(src,base).href)).status(),200);assert.equal((await page.request.get(new URL(poster,base).href)).status(),200);}
+          const src=await video.locator('source[type="video/mp4"]').getAttribute('src'),webm=await video.locator('source[type="video/webm"]').getAttribute('src');const poster=await video.getAttribute('poster');assert.match(src,/^\.\/ira-stories\/.*\.mp4$/);assert.match(poster,/^\.\/ira-stories\/.*\.webp$/);
+          if(name==='chromium'&&width===360){assert.equal((await page.request.get(new URL(src,base).href)).status(),200);assert.equal((await page.request.get(new URL(webm,base).href)).status(),200);assert.equal((await page.request.get(new URL(poster,base).href)).status(),200);}
           assert.ok(await viewer.getByRole('button',{name:/Воспроизвести:/}).isVisible());
+          if(name==='chromium'&&width===360){
+            await viewer.getByRole('button',{name:/Воспроизвести:/}).click();
+            await page.waitForFunction(()=>document.querySelector('.reel-dialog video')?.currentTime>0.15,undefined,{timeout:10000});
+          }
           assert.match(new URL(await viewer.getByRole('link',{name:'Обсудить с Ирой в Telegram'}).getAttribute('href')).searchParams.get('text'),vi===0?/#post-christmas-sheet-music/:/#post-christmas-music-light/);
           if(vi===0){
             const heart=viewer.getByRole('button',{name:'Нравится: Ноты, которые оживают'});await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'true');await heart.click();

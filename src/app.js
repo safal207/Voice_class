@@ -194,7 +194,7 @@ export function makeApp(React, lessons, portrait) {
             h('img',{className:'reel-backdrop',src:post.poster,alt:'','aria-hidden':true,decoding:'async'}),
             h('div',{className:'reel-window'},
               h('img',{className:'reel-cover',src:post.poster,alt:'',width:360,height:198}),
-              !reelFailed&&h('video',{className:'feed-video reel-video',ref:this.setReelVideo,controls:true,playsInline:true,preload:'none',poster:post.poster,width:360,height:198,tabIndex:0,'aria-label':post.title,onPlay:()=>this.setState({reelStarted:true}),onError:()=>this.setState({reelFailed:true})},h('source',{src:post.video,type:'video/mp4',onError:()=>this.setState({reelFailed:true})})),
+              !reelFailed&&h('video',{className:'feed-video reel-video'+(reelStarted?'':' is-primed'),ref:this.setReelVideo,controls:true,playsInline:true,preload:'none',poster:post.poster,width:360,height:198,tabIndex:0,'aria-label':post.title,onPlay:()=>this.setState({reelStarted:true}),onError:()=>this.setState({reelFailed:true})},h('source',{src:post.video.replace(/\.mp4$/,'.webm'),type:'video/webm'}),h('source',{src:post.video,type:'video/mp4'})),
               !reelFailed&&!reelStarted&&h('button',{className:'reel-start',type:'button','aria-label':'Воспроизвести: '+post.title,onClick:()=>this.playReel()},this.reelIcon('play',true)),
               reelFailed&&h('p',{className:'reel-error',role:'status'},'Не удалось воспроизвести. ',h('a',{href:post.video,target:'_blank',rel:'noopener noreferrer'},'Открыть файл ↗')))),
           h('aside',{className:'reel-actions','aria-label':'Действия с видеоисторией'},
