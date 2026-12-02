@@ -349,3 +349,12 @@ section{margin:0 0 64px}.section-heading{display:grid;grid-template-columns:1fr 
   .lesson-stage .basic-action,.lesson-answer>button{animation:none!important;transition:none!important}
   .lesson-stage .basic-action:active,.lesson-answer>button:active{transform:none!important}
 }
+
+/* On narrow phones the step strip already gives the same instruction. */
+@media(max-width:350px){
+  .vocal-basics>.human-kicker{display:none}
+  .game-lesson .basic-practice>h4{
+    position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+    overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+}
