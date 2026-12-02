@@ -1,0 +1,146 @@
+/* Voice by Ira mascot: small, finite performances; no audio or idle loop. */
+.vocal-fox {
+  --fox-size: 4.5rem;
+  display: inline-block;
+  flex: none;
+  width: var(--fox-size);
+  height: var(--fox-size);
+  line-height: 0;
+  pointer-events: none;
+}
+.vocal-fox > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.vocal-fox.brand-fox { --fox-size: 44px; width: var(--fox-size); height: var(--fox-size); }
+.vocal-fox.house-entry-fox { --fox-size: 56px; }
+.vocal-fox.house-companion-fox { --fox-size: 80px; }
+.vocal-fox.lab-fox { --fox-size: clamp(54px, 17vw, 84px); }
+.vocal-fox.feedback-fox { --fox-size: clamp(49px, 14vw, 70px); }
+.vocal-fox.lesson-reward-fox { --fox-size: clamp(100px, 28vw, 132px); position: relative; }
+.vocal-fox.house-reward-fox { --fox-size: 64px; }
+.vocal-fox .fox-body { transform-origin: 79px 137px; }
+.vocal-fox .fox-head { transform-origin: 84px 90px; }
+.vocal-fox .fox-tail { transform-origin: 61px 125px; }
+.vocal-fox .fox-ear-left { transform-origin: 55px 49px; }
+.vocal-fox .fox-ear-right { transform-origin: 109px 43px; }
+.vocal-fox .fox-eyes { transform-origin: 86px 61px; }
+.vocal-fox .fox-happy-eyes, .vocal-fox .fox-grin { display: none; }
+.vocal-fox[data-fox-mood="celebrate"] .fox-happy-eyes,
+.vocal-fox[data-fox-mood="celebrate"] .fox-grin { display: inline; }
+.vocal-fox[data-fox-mood="celebrate"] .fox-eyes,
+.vocal-fox[data-fox-mood="celebrate"] .fox-smile { display: none; }
+.vocal-fox[data-fox-mood="celebrate"] .fox-notes { opacity: 1; }
+
+.game-feedback-good, .game-feedback-retry { display: flex; align-items: center; gap: 10px; }
+.game-feedback > div { min-width: 0; }
+.game-celebration {
+  background: radial-gradient(ellipse at 50% 20%, #fff8df 10%, transparent 58%), linear-gradient(140deg, #e1efda, #faedce);
+}
+.house-fox-toast {
+  position: fixed;
+  z-index: 20;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: min(calc(100vw - 32px), 20rem);
+  min-height: 74px;
+  padding: 3px 16px 3px 5px;
+  color: #fbebca;
+  background: #24493c;
+  border: 1px solid #d5aa62;
+  border-radius: 17px;
+  box-shadow: 0 6px 16px #21170f44, inset 0 1px 0 #fff3;
+  pointer-events: none;
+}
+.house-fox-toast small, .house-fox-toast strong { display: block; }
+.house-fox-toast small { color: #f3cb8b; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+.house-fox-toast strong { font: 600 17px/1.2 Georgia, serif; }
+@media (max-width: 700px) {
+  .house-fox-toast { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 360px) {
+  .vocal-fox.brand-fox { --fox-size: 34px; }
+  .vocal-fox.house-companion-fox { --fox-size: 64px; }
+}
+@media (prefers-color-scheme: dark) {
+  .game-feedback-good { background: #234537; color: #e7f2dc; }
+  .game-feedback-retry { background: #4a2d2b; color: #ffe4d5; }
+  .game-celebration { background: radial-gradient(ellipse at 50% 22%, #6f563b 0, transparent 64%), #244538; border-color: #426851; color: #edf5db; }
+  .game-celebration small { color: #d3e2be; }
+  .house-fox-toast { background: #18372e; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-fox-mood="hello"] .fox-head { animation: fox-listen .78s .12s cubic-bezier(.33,0,.2,1) both; }
+  [data-fox-mood="hello"] .fox-eyes { animation: fox-blink .78s .12s ease both; }
+  [data-fox-mood="hello"] .fox-ear-right { animation: fox-ear .78s .12s ease-out both; }
+  [data-fox-mood="encourage"] .fox-head { animation: fox-listen .76s cubic-bezier(.33,0,.2,1) both; }
+  [data-fox-mood="encourage"] .fox-eyes { animation: fox-blink .76s ease both; }
+  [data-fox-mood="encourage"] .fox-ear-left { animation: fox-fold .76s ease both; }
+  [data-fox-mood="nod"] .fox-head { animation: fox-nod .62s cubic-bezier(.3,0,.22,1) both; }
+  [data-fox-mood="nod"] .fox-tail { animation: fox-tail .62s ease-out both; }
+  [data-fox-mood="celebrate"] .fox-body { animation: fox-sing 1.18s cubic-bezier(.27,.1,.24,1) both; }
+  [data-fox-mood="celebrate"] .fox-head { animation: fox-sing-head 1.18s ease both; }
+  [data-fox-mood="celebrate"] .fox-ear-left { animation: fox-fold 1.18s ease both; }
+  [data-fox-mood="celebrate"] .fox-ear-right { animation: fox-ear 1.18s ease both; }
+  [data-fox-mood="celebrate"] .fox-tail { animation: fox-tail 1.18s ease both; }
+  [data-fox-mood="celebrate"] .fox-notes path { animation: fox-note .85s .25s ease-out both; }
+  [data-fox-mood="celebrate"] .fox-note-b { animation-delay: .34s; }
+  [data-fox-mood="celebrate"] .fox-note-c { animation-delay: .39s; }
+  .house-fox-toast { animation: fox-toast 2.55s cubic-bezier(.2,.7,.25,1) both; }
+}
+@keyframes fox-blink {
+  0%, 27%, 48%, 100% { transform: none; }
+  37% { transform: scaleY(.1); }
+}
+@keyframes fox-listen {
+  0%, 100% { transform: none; }
+  31%, 48% { transform: translateY(3px) rotate(-8deg); }
+  74% { transform: translateY(-1px) rotate(3deg); }
+}
+@keyframes fox-ear {
+  0%, 100% { transform: none; }
+  26% { transform: rotate(12deg); }
+  54% { transform: rotate(-15deg); }
+  73% { transform: rotate(5deg); }
+}
+@keyframes fox-fold {
+  0%, 100% { transform: none; }
+  28%, 42% { transform: rotate(-12deg); }
+  69% { transform: rotate(5deg); }
+}
+@keyframes fox-nod {
+  0%, 100% { transform: none; }
+  19% { transform: translateY(-2px) rotate(-5deg); }
+  50% { transform: translateY(3px) rotate(8deg); }
+  77% { transform: translateY(-1px) rotate(-2deg); }
+}
+@keyframes fox-tail {
+  0%, 100% { transform: none; }
+  23% { transform: rotate(-13deg); }
+  55% { transform: rotate(13deg); }
+  73% { transform: rotate(-5deg); }
+}
+@keyframes fox-sing {
+  0%, 100% { transform: none; }
+  20% { transform: scale(1.05,.91); }
+  43% { transform: translateY(-7px) scale(.96,1.05); }
+  67% { transform: scale(1.035,.97); }
+  81% { transform: scale(.99,1.015); }
+}
+@keyframes fox-sing-head {
+  0%, 100% { transform: none; }
+  22% { transform: translateY(3px) rotate(7deg); }
+  49% { transform: translateY(-3px) rotate(-13deg); }
+  71% { transform: rotate(4deg); }
+}
+@keyframes fox-note {
+  0% { opacity: 0; transform: translateY(6px); }
+  25%, 48% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes fox-toast {
+  0% { opacity: 0; transform: translateY(10px); }
+  12%, 84% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(6px); }
+}
