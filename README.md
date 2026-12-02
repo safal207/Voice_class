@@ -73,3 +73,6 @@ At the user's request the production React application no longer renders a certi
 
 ## VOCAL-026 — video stories in the home feed
 Added the two user-supplied short Christmas/music clips as independent feed posts: “Ноты, которые оживают” (hands turning sheet music) and “Музыка в свете огней” (open score, treble clef and Christmas lights). H.264/AAC MP4s are optimized for mobile (480×264, 20 fps, about 160 KB each) with lightweight WebP posters. Videos are click-to-play with native controls, playsinline and preload=none; no autoplay. Both reuse existing per-post likes and share links. Existing three swipeable educational posts remain unchanged. QA checks video element properties, static asset delivery, post reactions, share link, mobile layout and no autoplay.
+
+## VOCAL-027 — просмотр видеоисторий
+Карточки ленты показывают WebP-обложки и открывают полноэкранный диалог. В диалоге один активный ролик, без автозапуска, с вариантами WebM и MP4; переключение вертикальным жестом, стрелками или клавишами. Смена/закрытие останавливают предыдущий ролик. Лайки локальные, «Поделиться» передаёт адрес конкретной истории, «Обсудить» открывает существующий чат Ирины с черновиком. Общих реакций и комментариев нет; при ошибке остаётся обложка и ссылка на MP4.

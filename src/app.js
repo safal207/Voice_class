@@ -22,6 +22,7 @@ export function makeApp(React, lessons, portrait) {
       ['Начни с одной фразы','Послушай короткий фрагмент, затем попробуй напеть его в удобном темпе.'],
       ['Давай обсудим твою песню','Выбери цель в личном маршруте и познакомься с Ириной.']]}
   ];
+  const videoPosts=feedPosts.filter(p=>p.video);
   const basics=[
     {id:'breath',title:'Дыхание',icon:'joy',theory:'Для начала достаточно спокойного естественного дыхания. Не нужно набирать воздух через силу или задерживать дыхание.',practice:'Устройся удобно, сделай несколько обычных вдохов и выдохов. Остановись, если появится дискомфорт.',question:'Как начать знакомство с дыханием?',options:['Набрать как можно больше воздуха','Дышать спокойно, без усилия','Задержать дыхание надолго'],answer:1,explanation:'Спокойное дыхание без усилия — подходящий первый шаг. Индивидуальные дыхательные упражнения лучше обсудить с педагогом.'},
     {id:'pitch',title:'Высота звука',icon:'song',theory:'Высота звука — то, насколько низким или высоким он воспринимается. Громкость — другое свойство звука.',practice:'Послушай две ноты в музыкальной лаборатории. Сравни их высоту, не обязательно повторять голосом.',question:'Что изменяется, когда нота становится выше?',options:['Только громкость','Только длительность','Высота звука'],answer:2,explanation:'Высота и громкость независимы: высокую ноту можно спеть тихо, а низкую — громче.',lab:true},
@@ -45,7 +46,7 @@ export function makeApp(React, lessons, portrait) {
   const load=(demo)=>{try {const a=JSON.parse(localStorage.getItem('ira-vocal-react-'+(demo?'demo':'live'))||'[]');return Array.isArray(a)?[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<25))]:[]}catch{return []}};
   const save=(demo,done)=>{try{localStorage.setItem('ira-vocal-react-'+(demo?'demo':'live'),JSON.stringify(done))}catch{}};
   return class App extends React.Component {
-    constructor(props){super(props);const savedBasics=loadBasics();this.state={appView:pageForHash(typeof location==='undefined'?'':location.hash),demo:false,done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,labNote:null,beatTaps:[],goal:'',feeling:'',labError:'',shareStatus:'',houseNotice:'',feedIndex:{},feedLikes:loadFeedLikes(),feedStatus:{},trainerLikes:loadTrainerLikes(),trainerStatus:{},basicsDone:savedBasics,basicsIndex:Math.max(0,basics.findIndex(l=>!savedBasics.includes(l.id))),basicsPractice:false,basicsAnswer:null,basicsCelebrate:'',journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
+    constructor(props){super(props);const savedBasics=loadBasics();this.state={appView:pageForHash(typeof location==='undefined'?'':location.hash),demo:false,done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,labNote:null,beatTaps:[],goal:'',feeling:'',labError:'',shareStatus:'',houseNotice:'',feedIndex:{},feedLikes:loadFeedLikes(),feedStatus:{},reelIndex:null,reelFailed:false,reelStarted:false,trainerLikes:loadTrainerLikes(),trainerStatus:{},basicsDone:savedBasics,basicsIndex:Math.max(0,basics.findIndex(l=>!savedBasics.includes(l.id))),basicsPractice:false,basicsAnswer:null,basicsCelebrate:'',journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};this.setReelDialog=node=>{this.reelDialog=node};this.setReelVideo=node=>{this.reelVideo=node};}
     unlocked(i){return this.state.demo||new Date()>=new Date(2026,11,i+1);}
     playChime(){if(!this.state.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ctx=this.audio||(this.audio=new Audio());ctx.resume().then(()=>{[523.25,659.25,783.99].forEach((freq,j)=>{const t=ctx.currentTime+j*.11,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.42);});}).catch(()=>{});}catch{}}
     open(i){if(Number.isInteger(i)&&this.unlocked(i))this.playChime();this.setState({selected:i,practiceEnd:0,practiceRemaining:300},()=>{if(!this.dialog.current.open)this.dialog.current.showModal()});}
@@ -147,6 +148,63 @@ export function makeApp(React, lessons, portrait) {
       try{if(typeof navigator.share==='function'){await navigator.share({title,text:title,url});status('');return;}}catch(e){if(e?.name==='AbortError')return;}
       try{await navigator.clipboard.writeText(title+'\n'+url);status('Ссылка скопирована.');}catch{status('Скопируй ссылку из поля ниже или выбери Telegram.');}
     }
+    reelIcon(name,filled=false){
+      const paths={heart:'M20.8 8.6c0 4.1-8.8 9.5-8.8 9.5S3.2 12.7 3.2 8.6a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z',chat:'M20.8 11.6a8.8 8.8 0 0 1-8.8 8.7 9 9 0 0 1-3.7-.8L4 21l1.2-4.1a8.8 8.8 0 1 1 15.6-5.3Z',share:'m3 10 18-7-7 18-3-8-8-3Zm8 3 10-10',play:'m9 5 11 7-11 7V5Z',up:'m6 15 6-6 6 6',down:'m6 9 6 6 6-6',close:'m6 6 12 12M18 6 6 18'};
+      return h('svg',{viewBox:'0 0 24 24',width:24,height:24,fill:filled?'currentColor':'none',stroke:'currentColor',strokeWidth:1.75,strokeLinejoin:'round',strokeLinecap:'round','aria-hidden':true},h('path',{d:paths[name]}));
+    }
+    openReel(id){
+      const reelIndex=videoPosts.findIndex(p=>p.id===id);
+      if(reelIndex<0||!this.reelDialog)return;
+      this.setState({reelIndex,reelFailed:false,reelStarted:false},()=>{if(!this.reelDialog.open)this.reelDialog.showModal();});
+    }
+    moveReel(delta){
+      const current=this.state.reelIndex, next=current+delta;
+      if(current===null||next<0||next>=videoPosts.length)return;
+      this.reelVideo?.pause();
+      this.setState({reelIndex:next,reelFailed:false,reelStarted:false},()=>this.reelDialog?.querySelector('.reel-close')?.focus());
+    }
+    closeReel(){
+      this.reelVideo?.pause();
+      this.reelTouch=null;
+      this.reelDialog?.close();
+    }
+    playReel(){
+      const video=this.reelVideo;
+      if(!video)return;
+      video.play().then(()=>{if(this.reelVideo===video)video.focus();}).catch(error=>{if(this.reelVideo===video&&error?.name!=='AbortError')this.setState({reelFailed:true});});
+    }
+    reelTouchStart(e){
+      const t=e.touches[0];
+      this.reelTouch=e.touches.length===1&&!e.target.closest('button,a,input')?[t.clientX,t.clientY]:null;
+    }
+    reelTouchEnd(e){
+      const start=this.reelTouch,t=e.changedTouches[0];this.reelTouch=null;
+      if(!start||!t)return;
+      const dx=t.clientX-start[0],dy=t.clientY-start[1];
+      if(Math.abs(dy)>=55&&Math.abs(dy)>Math.abs(dx)*1.3)this.moveReel(dy<0?1:-1);
+    }
+    renderReels(){
+      const {reelIndex,reelFailed,reelStarted,feedLikes,feedStatus}=this.state,post=videoPosts[reelIndex];
+      return h('dialog',{className:'reel-dialog',ref:this.setReelDialog,'aria-label':'Видеоистории Voice by Ira',onClose:()=>{this.reelVideo?.pause();this.reelTouch=null;this.setState({reelIndex:null,reelFailed:false,reelStarted:false});},
+        onKeyDown:e=>{if(!['VIDEO','INPUT','TEXTAREA'].includes(e.target.tagName)&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();this.moveReel(e.key==='ArrowDown'?1:-1);}},
+        onTouchStart:e=>this.reelTouchStart(e),onTouchEnd:e=>this.reelTouchEnd(e),onTouchCancel:()=>{this.reelTouch=null;}},
+        post&&h('div',{className:'reel-screen'},
+          h('div',{className:'reel-header'},h('span',null,'Видеоистории'),h('span',{className:'reel-position','aria-live':'polite'},String(reelIndex+1)+' / '+videoPosts.length),h('button',{className:'reel-close',type:'button','aria-label':'Закрыть видеоистории',onClick:()=>this.closeReel()},this.reelIcon('close'))),
+          h('div',{className:'reel-stage',key:post.id},
+            h('img',{className:'reel-backdrop',src:post.poster,alt:'','aria-hidden':true,decoding:'async'}),
+            h('div',{className:'reel-window'},
+              h('img',{className:'reel-cover',src:post.poster,alt:'',width:360,height:198}),
+              !reelFailed&&h('video',{className:'feed-video reel-video'+(reelStarted?'':' is-primed'),ref:this.setReelVideo,controls:true,playsInline:true,preload:'none',poster:post.poster,width:360,height:198,tabIndex:0,'aria-label':post.title,onPlay:()=>this.setState({reelStarted:true}),onError:()=>this.setState({reelFailed:true})},h('source',{src:post.video.replace(/\.mp4$/,'.webm'),type:'video/webm'}),h('source',{src:post.video,type:'video/mp4'})),
+              !reelFailed&&!reelStarted&&h('button',{className:'reel-start',type:'button','aria-label':'Воспроизвести: '+post.title,onClick:()=>this.playReel()},this.reelIcon('play',true)),
+              reelFailed&&h('p',{className:'reel-error',role:'status'},'Не удалось воспроизвести. ',h('a',{href:post.video,target:'_blank',rel:'noopener noreferrer'},'Открыть файл ↗')))),
+          h('aside',{className:'reel-actions','aria-label':'Действия с видеоисторией'},
+            h('button',{type:'button','aria-pressed':!!feedLikes[post.id],'aria-label':'Нравится: '+post.title,onClick:()=>this.toggleFeedLike(post.id)},this.reelIcon('heart',feedLikes[post.id]),h('span',null,'Лайк')),
+            h('a',{href:contact.telegram+'?text='+encodeURIComponent('Здравствуйте, Ирина! Хочу обсудить видеоисторию «'+post.title+'». '+this.feedUrl(post.id)),target:'_blank',rel:'noopener noreferrer','aria-label':'Обсудить с Ирой в Telegram'},this.reelIcon('chat'),h('span',null,'Обсудить')),
+            h('button',{type:'button','aria-label':'Поделиться видеоисторией',onClick:()=>this.shareFeed(post)},this.reelIcon('share'),h('span',null,'Поделиться'))),
+          h('div',{className:'reel-footer'},h('div',{className:'reel-copy'},h('div',{className:'reel-author'},h('img',{src:'./ira-gallery/voice-by-ira-hero.webp',alt:'',width:32,height:32}),'Voice by Ira'),h('h2',null,post.title),h('p',null,post.caption)),
+            h('div',{className:'reel-pages','aria-label':'Переключение видео'},h('button',{type:'button',disabled:reelIndex===0,'aria-label':'Предыдущее видео',onClick:()=>this.moveReel(-1)},this.reelIcon('up')),h('button',{type:'button',disabled:reelIndex===videoPosts.length-1,'aria-label':'Следующее видео',onClick:()=>this.moveReel(1)},this.reelIcon('down')))),
+          feedStatus[post.id]&&h('div',{className:'reel-share-state',role:'status'},feedStatus[post.id],feedStatus[post.id].startsWith('Скопируй')&&h('div',null,h('input',{readOnly:true,value:this.feedUrl(post.id),'aria-label':'Ссылка на видеоисторию'}),h('a',{href:'https://t.me/share/url?url='+encodeURIComponent(this.feedUrl(post.id)),target:'_blank',rel:'noopener noreferrer'},'Поделиться в Telegram ↗')))));
+    }
     basicUnlocked(index,done=this.state.basicsDone){return Number.isInteger(index)&&index>=0&&index<basics.length&&(index===0||done.includes(basics[index].id)||basics.slice(0,index).every(l=>done.includes(l.id)));}
     selectBasic(index){if(!this.basicUnlocked(index))return;this.setState({basicsIndex:index,basicsPractice:false,basicsAnswer:null,basicsCelebrate:''});}
     confirmBasicPractice(){this.setState({basicsPractice:true});}
@@ -209,12 +267,14 @@ export function makeApp(React, lessons, portrait) {
       return h('section',{className:'vocal-feed',id:'feed','aria-labelledby':'feed-title'},
         h('div',{className:'human-kicker'},'VOICE BY IRA / МУЗЫКАЛЬНЫЕ ИСТОРИИ'),
         h('h2',{id:'feed-title'},'Маленькие открытия для твоего голоса.'),
-        h('p',{className:'feed-intro'},'Смотри видео и листай карточки внутри каждой истории. Найди то, что близко тебе.'),
+        h('p',{className:'feed-intro'},'Открывай видео на весь экран. Свайп вверх переключает ролик; карточки листаются вбок.'),
         h('div',{className:'feed-list'},feedPosts.map(post=>{
           const index=this.state.feedIndex[post.id]||0,liked=!!this.state.feedLikes[post.id],url=this.feedUrl(post.id);
           const media=post.video
             ?h('div',{className:'feed-video-stage'},
-              h('video',{className:'feed-video',controls:true,playsInline:true,preload:'none',poster:post.poster,width:480,height:264,'aria-label':post.title},h('source',{src:post.video,type:'video/mp4'})),
+              h('button',{className:'feed-reel-preview',type:'button','aria-label':'Открыть видео: '+post.title,onClick:()=>this.openReel(post.id)},
+                h('img',{src:post.poster,alt:'',width:360,height:198,loading:'lazy',decoding:'async'}),
+                h('span',{className:'feed-reel-play','aria-hidden':true},this.reelIcon('play',true)),h('span',{className:'feed-reel-label','aria-hidden':true},'Смотреть')),
               h('p',{className:'feed-video-caption'},post.caption))
             :h('div',{className:'feed-stage'},
               h('div',{className:'feed-slides',id:'slides-'+post.id,tabIndex:0,role:'region','aria-label':'Карточки: '+post.title,onScroll:e=>this.feedScroll(post.id,e)},post.slides.map(([title,copy],i)=>h('div',{className:'feed-slide feed-tone-'+post.tone,key:i,'aria-label':'Карточка '+(i+1)+' из '+post.slides.length},h('div',{className:'feed-slide-brand'},'VOICE BY IRA'),h('div',{className:'feed-slide-copy'},h('div',{className:'feed-slide-art','aria-hidden':true},this.studioIcon(i===3?'mic':post.id==='voice-breath'?'joy':post.id==='voice-song'?'song':'dream')),h('h3',null,title),h('p',null,copy),i===post.slides.length-1&&h('a',{className:'feed-cta',href:'#journey'},'Подобрать занятия →')),h('div',{className:'feed-slide-footer'},'ТВОЙ ГОЛОС · ТВОЯ ИСТОРИЯ')))),
@@ -283,6 +343,7 @@ export function makeApp(React, lessons, portrait) {
           this.appPanel('learn',this.renderBasics(),h('section',{className:'method'},h('div',{className:'eyebrow'},'02 / МАЛЕНЬКИЕ РИТУАЛЫ'),h('h2',null,'Не нужно быть певцом,',h('br'),h('em',null,'чтобы начать петь.')),h('div',{className:'tiles'},[['01','Дыхание','Мягкие упражнения для дыхания и голоса.'],['02','Музыка','Ритм, интонация и эмоциональная выразительность.'],['03','Открытие','Небольшое задание в своём темпе.']].map(([n,t,d])=>h('article',{className:'tile',key:n},h('span',{className:'tile-num'},n+' /'),h('h3',null,t),h('p',null,d))))),h('nav',{className:'learning-tools','aria-label':'Тренажёры внутри обучения'},h('a',{href:'#studio'},'Виртуальная студия →'),h('a',{href:'#lab'},'Музыкальные тренажёры →')),this.renderStudio(),this.renderLab()),
           this.appPanel('seasonal',h('a',{className:'app-back',href:'#top'},'← Главная'),this.renderHouse(next,today,pad))),
         h('div',{className:'mobile-booking app-tabbar'},this.appNavigation(true)),
+        this.renderReels(),
         h('footer',null,h('span',null,'voice by ira / Ирина Сафонова / 2026'),h('span',null,'Демонстрационная версия'),h('button',{className:'secondary',onClick:()=>{if(window.confirm('Сбросить прогресс в текущем режиме?')){save(demo,[]);this.setState({done:[],houseNotice:''})}}},'Сбросить прогресс')),
         h('dialog',{ref:this.setDialog,'aria-labelledby':'lessonTitle',onClose:()=>this.setState({practiceEnd:0,practiceRemaining:300})},h('button',{className:'close','aria-label':'Закрыть',onClick:()=>this.close()},'×'),valid&&h('div',{key:selected,className:'room-reveal '+(available?'room-open':'room-locked'),'aria-hidden':true},h('div',{className:'room-curtain left'}),h('div',{className:'room-curtain right'}),h('span',null,available?this.houseChapter(selected)?.symbol:'◇')),h('div',{className:'lesson-type'},booking?'Индивидуальный вокал':valid?`Окно ${selected+1} · ${selected+1} декабря · ${this.houseChapter(selected)?.title||''}`:''),h('h2',{id:'lessonTitle'},booking?'Хочу заниматься с Ирой':available?lessons[selected][0]:'Это окно ещё закрыто'),h('p',{className:'lesson-text'},booking?'Напишите Ирине Сафоновой, чтобы обсудить знакомство с вокалом, индивидуальные занятия, стоимость и удобное время.':available?lessons[selected][1]:valid?`Возвращайся ${selected+1} декабря.`:''),available&&h('div',{className:'practice'},h('div',null,h('small',null,'ТАЙМЕР ПРАКТИКИ'),h('strong',null,pad(Math.floor(left/60))+':'+pad(left%60))),h('button',{className:'secondary',onClick:()=>this.togglePractice()},running?'Пауза':left===0?'Начать снова':'Старт'),h('button',{className:'secondary',onClick:()=>this.setState({practiceEnd:0,practiceRemaining:300})},'Сброс')),h('p',{className:'note'},booking?'Напрямую преподавателю. Условия занятий согласовываются лично.':available?'Черновик упражнения. При дискомфорте остановись. Таймер необязателен.':''),booking?this.contactLinks():h('button',{className:'lesson-button',disabled:!available||finished,onClick:()=>this.complete()},!available?'Скоро откроется':finished?'Нота уже получена':'Выполнено — зажечь ноту')));
     }
