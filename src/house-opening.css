@@ -1,0 +1,193 @@
+/* The house is scenery; only its buttons and dialog receive input. */
+.story-house .story-window:focus-visible {
+  outline: 3px solid #fff4cb;
+  outline-offset: 3px;
+  z-index: 1;
+}
+.story-house .story-window:active { transform: translateY(1px) scale(.96); }
+.story-stage .story-sky span,
+.story-stage .story-scene .smoke,
+.story-stage:not(.reward-level-0) .house-garland i,
+.story-house .story-window.next-window,
+.story-stage .snow { animation-iteration-count: 1; }
+.story-house .story-window.next-window::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  background: linear-gradient(126deg, transparent 10%, #fff8df55 35%, transparent 62%);
+  pointer-events: none;
+}
+
+.house-window-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(14px, 4vw, 22px);
+  border: 1px solid #d5b68f;
+  border-radius: 20px;
+}
+.house-window-dialog .close {
+  position: absolute;
+  z-index: 1;
+  top: clamp(18px, 5vw, 28px);
+  right: clamp(18px, 5vw, 28px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #6f4835;
+  border-radius: 50%;
+  color: #3c231e;
+  background: #fff3dc;
+  line-height: 1;
+}
+.house-window-dialog .close:focus-visible {
+  outline: 2px solid #3c231e;
+  outline-offset: -5px;
+}
+.house-window-dialog h2 { font-size: clamp(25px, 6vw, 36px); margin-block: 4px 8px; }
+.house-window-dialog .lesson-text { margin-block: 8px; }
+.house-window-dialog .practice { padding: 8px; margin-block: 12px; }
+.house-window-dialog .practice button, .house-window-dialog .lesson-button { min-height: 44px; }
+.house-window-dialog .note { margin-block: 8px 0; }
+
+.house-window-scene {
+  --room-deep: #264139;
+  --room-halo: #eabe77;
+  position: relative;
+  display: grid;
+  align-items: end;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100px;
+  margin-bottom: 12px;
+  border: 3px solid #b48155;
+  border-radius: 14px 14px 7px 7px;
+  color: #fff2d6;
+  background:
+    linear-gradient(0deg, #5f3832 0 6px, #b37a48 6px 8px, transparent 8px),
+    radial-gradient(ellipse at 29% 92%, var(--room-halo) 0%, transparent 61%),
+    var(--room-deep);
+  box-shadow: inset 0 0 17px #20161177;
+}
+.house-window-voice { --room-deep: #683640; --room-halo: #dfab79; }
+.house-window-emotion { --room-deep: #303e59; --room-halo: #ad8791; }
+.house-window-dream { --room-deep: #333c35; --room-halo: #e6b36b; }
+.house-window-greeting {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1.8vw, 12px);
+  min-width: 0;
+  padding: 8px 50px 9px 16px;
+}
+.house-window-greeting > div {
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: #2a2520;
+  box-shadow: 0 1px 5px #29171255;
+}
+.house-window-greeting small {
+  display: block;
+  color: #f5d399;
+  font: 700 9px/1.35 system-ui, sans-serif;
+  letter-spacing: .085em;
+}
+.house-window-greeting strong {
+  display: block;
+  margin-top: 2px;
+  color: #fff5dc;
+  font: 600 clamp(14px, 4vw, 20px)/1.12 Georgia, serif;
+}
+.house-window-greeting .vocal-fox { --fox-size: clamp(59px, 19vw, 86px); }
+.house-window-sparks {
+  position: absolute;
+  inset: 0;
+  color: #fff2c4;
+  font: 16px/1 Georgia, serif;
+  pointer-events: none;
+}
+.house-window-sparks i { position: absolute; font-style: normal; text-shadow: 0 0 7px #f7c365; }
+.house-window-sparks i:nth-child(1) { left: 6%; top: 16%; }
+.house-window-sparks i:nth-child(2) { left: 41%; top: 9%; }
+.house-window-sparks i:nth-child(3) { right: 24%; bottom: 13%; }
+.house-window-shutter {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 50%;
+  border: 2px solid #754137;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #d39a61 2px, transparent 3px 84%, #80513d 85% 87%, #e8ba79 88% 90%, transparent 91%),
+    repeating-linear-gradient(90deg, #794235 0 12px, #9b553e 13px 15px, #522e2a 16px 17px);
+  box-shadow: inset 0 0 10px #30171888, 0 0 8px #29141277;
+}
+.house-window-shutter.shutter-left { left: 0; }
+.house-window-shutter.shutter-right { right: 0; }
+.is-openable .shutter-left { transform: translateX(-96%); }
+.is-openable .shutter-right { transform: translateX(96%); }
+.house-window-latch,
+.house-window-lock {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #dcaf72;
+  border-radius: 50%;
+  padding: 7px;
+  color: #fff0c8;
+  background: #462820;
+  font: 19px/19px Georgia, serif;
+  text-align: center;
+  pointer-events: none;
+}
+.house-window-latch { opacity: 0; }
+.is-locked .house-window-sparks { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* All rules start together on native showModal(); never block lesson controls. */
+  .house-window-dialog[open] .is-openable .shutter-left { animation: house-shutter-left .58s cubic-bezier(.36,.01,.18,1) both; }
+  .house-window-dialog[open] .is-openable .shutter-right { animation: house-shutter-right .58s cubic-bezier(.36,.01,.18,1) both; }
+  .house-window-dialog[open] .house-window-latch { animation: house-latch .33s ease-out both; }
+  .house-window-dialog[open] .house-window-fox { animation: house-fox-help .68s cubic-bezier(.21,.6,.36,1) both; }
+  .house-window-dialog[open] .house-window-fox .fox-head { animation: fox-nod .62s cubic-bezier(.3,0,.22,1) both; }
+  .house-window-dialog[open] .house-window-fox .fox-tail { animation: fox-tail .62s ease-out both; }
+  .house-window-dialog[open] .is-openable .house-window-sparks { animation: house-sparks .7s ease-out both; }
+  @keyframes house-shutter-left {
+    0%, 15% { transform: none; }
+    100% { transform: translateX(-96%); }
+  }
+  @keyframes house-shutter-right {
+    0%, 15% { transform: none; }
+    100% { transform: translateX(96%); }
+  }
+  @keyframes house-latch {
+    0%, 17% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -90%) scale(.8); }
+  }
+  @keyframes house-fox-help {
+    0% { transform: translate(11px, 4px); }
+    48% { transform: translate(4px, -4px); }
+    100% { transform: none; }
+  }
+  @keyframes house-sparks {
+    0%, 15% { opacity: .15; transform: translateY(3px); }
+    42% { opacity: 1; transform: translateY(-2px); }
+    100% { opacity: .8; transform: none; }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .house-window-dialog { background: #242d27; color: #fff1d4; border-color: #9c7757; }
+  .house-window-dialog .lesson-type, .house-window-dialog .note,
+  .house-window-dialog .practice small { color: #f0c992; }
+  .house-window-dialog .practice { border-color: #8c7561; }
+  .house-window-dialog .practice button { color: #fff1d4; }
+}

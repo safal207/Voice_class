@@ -25,16 +25,24 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       ['Давай обсудим твою песню','Выбери цель в личном маршруте и познакомься с Ириной.']]}
   ];
   const basics=[
-    {id:'breath',title:'Дыхание',icon:'joy',theory:'Для начала достаточно спокойного естественного дыхания. Не нужно набирать воздух через силу или задерживать дыхание.',practice:'Устройся удобно, сделай несколько обычных вдохов и выдохов. Остановись, если появится дискомфорт.',question:'Как начать знакомство с дыханием?',options:['Набрать как можно больше воздуха','Дышать спокойно, без усилия','Задержать дыхание надолго'],answer:1,explanation:'Спокойное дыхание без усилия — подходящий первый шаг. Индивидуальные дыхательные упражнения лучше обсудить с педагогом.'},
-    {id:'pitch',title:'Высота звука',icon:'song',theory:'Высота звука — то, насколько низким или высоким он воспринимается. Громкость — другое свойство звука.',practice:'Послушай две ноты в музыкальной лаборатории. Сравни их высоту, не обязательно повторять голосом.',question:'Что изменяется, когда нота становится выше?',options:['Только громкость','Только длительность','Высота звука'],answer:2,explanation:'Высота и громкость независимы: высокую ноту можно спеть тихо, а низкую — громче.',lab:true},
-    {id:'rhythm',title:'Ритм',icon:'active',theory:'Ритм — организация звуков и пауз во времени. Пульс помогает держать равномерное движение.',practice:'Отбей четыре спокойных равномерных удара ладонью или пальцем. Можно воспользоваться инструментом ритма в лаборатории.',question:'Что помогает почувствовать равномерный пульс?',options:['Повторять удары через примерно равные интервалы','Каждый раз резко менять темп','Петь только громкие звуки'],answer:0,explanation:'Равномерные интервалы помогают почувствовать пульс. Ритмический рисунок может быть разнообразнее.',lab:true},
+    {id:'breath',title:'Дыхание',icon:'joy',theory:'Для начала достаточно спокойного естественного дыхания. Не нужно набирать воздух через силу или задерживать дыхание.',practice:'Сделай два обычных вдоха и выдоха. Дыши без усилия. При дискомфорте остановись.',question:'Как начать знакомство с дыханием?',options:['Набрать как можно больше воздуха','Дышать спокойно, без усилия','Задержать дыхание надолго'],answer:1,explanation:'Спокойное дыхание без усилия — подходящий первый шаг. Индивидуальные дыхательные упражнения лучше обсудить с педагогом.'},
+    {id:'pitch',title:'Высота звука',icon:'song',theory:'Высота звука — то, насколько низким или высоким он воспринимается. Громкость — другое свойство звука.',practice:'Послушай две ноты ниже. Сравни их высоту: сначала низкая, потом высокая. Повторять голосом не нужно.',question:'Что изменяется, когда нота становится выше?',options:['Только громкость','Только длительность','Высота звука'],answer:2,explanation:'Высота и громкость независимы: высокую ноту можно спеть тихо, а низкую — громче.'},
+    {id:'rhythm',title:'Ритм',icon:'active',theory:'Ритм — организация звуков и пауз во времени. Пульс помогает держать равномерное движение.',practice:'Отбей четыре спокойных удара. Нажми кнопку в одном темпе или постучи пальцем по столу. Заметь паузы между ударами.',question:'Что помогает почувствовать равномерный пульс?',options:['Повторять удары через примерно равные интервалы','Каждый раз резко менять темп','Петь только громкие звуки'],answer:0,explanation:'Равномерные интервалы помогают почувствовать пульс. Ритмический рисунок может быть разнообразнее.'},
     {id:'diction',title:'Дикция',icon:'emotion',theory:'Дикция помогает слушателю различать слова. Чёткость речи не требует напряжения челюсти или чрезмерной громкости.',practice:'Произнеси одну короткую фразу из любимой песни в обычном разговорном темпе, затем повтори чуть медленнее.',question:'Что важно при знакомстве с дикцией?',options:['Сильно сжимать челюсть','Произносить слова понятно, без лишнего напряжения','Ускоряться любой ценой'],answer:1,explanation:'Понятное и комфортное произнесение слов важнее скорости и громкости.'},
     {id:'expression',title:'Выразительность',icon:'dream',theory:'Музыкальная выразительность связана со смыслом текста, фразировкой и изменением динамики. Не существует единственного правильного чувства для песни.',practice:'Прочитай одну строку песни с двумя разными эмоциональными оттенками. Не нужно петь, если не хочется.',question:'Как исследовать выразительность?',options:['Всегда петь одинаково громко','Копировать чужую манеру без изменений','Попробовать разные интонации и подумать о смысле слов'],answer:2,explanation:'Разные интонации помогают исследовать смысл и собственную интерпретацию.'}
   ];
+  const basicsHints={
+    breath:'Начни с привычного вдоха и выдоха. Ни объём воздуха, ни длительность задержки здесь не цель.',
+    pitch:'Представь одну и ту же ноту сначала тихо, потом громко. Её высота не меняется.',
+    rhythm:'Представь равномерное тиканье часов. Обрати внимание на промежутки между ударами.',
+    diction:'Слушателю должно быть понятно каждое слово. Сильнее сжимать челюсть или ускоряться для этого не нужно.',
+    expression:'Подумай, как одна фраза звучит с разным настроением. Не обязательно менять громкость или копировать певца.'
+  };
   const basicsKey='voice-by-ira-basics-v1';
+  const pointsPerLesson=10;
   const loadBasics=()=>{try{const values=JSON.parse(localStorage.getItem(basicsKey)||'[]');return Array.isArray(values)?basics.filter(l=>values.includes(l.id)).map(l=>l.id):[];}catch{return [];}};
   const appNav=[['home','#top','Главная','home'],['seasonal','#house','Домик','house'],['learn','#basics','Учиться','learn']];
-  const pageForHash=hash=>{const key=String(hash||'').replace(/^#/,'');if(key==='basics'||basics.some(l=>key==='basics-'+l.id))return 'learn';if(['lab','studio'].includes(key))return 'learn';if(['feed','share','journey','contacts','start'].includes(key)||key.startsWith('post-voice-'))return 'home';if(['house','gift','advent'].includes(key))return 'seasonal';return 'home';};
+  const pageForHash=hash=>{const key=String(hash||'').replace(/^#/,'');if(key==='basics'||basics.some(l=>key==='basics-'+l.id))return 'learn';if(['lab','studio','basic-route'].includes(key))return 'learn';if(['feed','share','journey','contacts','start'].includes(key)||key.startsWith('post-voice-'))return 'home';if(['house','gift','advent'].includes(key))return 'seasonal';return 'home';};
   const trainerItems={school:{title:'Основы вокала',hash:'#basics'},lab:{title:'Музыкальная лаборатория',hash:'#lab'},...Object.fromEntries(basics.map(l=>[l.id,{title:'Урок вокала: '+l.title,hash:'#basics-'+l.id}]))};
   const trainerStorage='voice-by-ira-trainer-likes-v1';
   const loadTrainerLikes=()=>{try{const value=JSON.parse(localStorage.getItem(trainerStorage)||'{}');return Object.fromEntries(Object.keys(trainerItems).map(id=>[id,value?.[id]===true]));}catch{return {};}};
@@ -46,17 +54,41 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
   const load=(demo)=>{try {const a=JSON.parse(localStorage.getItem('ira-vocal-react-'+(demo?'demo':'live'))||'[]');return Array.isArray(a)?[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<25))]:[]}catch{return []}};
   const save=(demo,done)=>{try{localStorage.setItem('ira-vocal-react-'+(demo?'demo':'live'),JSON.stringify(done))}catch{}};
   return class App extends React.Component {
-    constructor(props){super(props);const savedBasics=loadBasics();this.state={appView:pageForHash(typeof location==='undefined'?'':location.hash),demo:false,portraitState:'loading',done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,labNote:null,beatTaps:[],goal:'',feeling:'',labError:'',shareStatus:'',houseNotice:'',houseFoxReward:null,feedIndex:{},feedLikes:loadFeedLikes(),feedStatus:{},trainerLikes:loadTrainerLikes(),trainerStatus:{},basicsDone:savedBasics,basicsIndex:Math.max(0,basics.findIndex(l=>!savedBasics.includes(l.id))),basicsPractice:false,basicsAnswer:null,basicsCelebrate:'',journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
+    constructor(props){super(props);const savedBasics=loadBasics();this.state={appView:pageForHash(typeof location==='undefined'?'':location.hash),demo:false,portraitState:'loading',done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,labNote:null,beatTaps:[],goal:'',feeling:'',labError:'',shareStatus:'',houseNotice:'',houseFoxReward:null,feedIndex:{},feedLikes:loadFeedLikes(),feedStatus:{},trainerLikes:loadTrainerLikes(),trainerStatus:{},basicsDone:savedBasics,basicsIndex:Math.max(0,basics.findIndex(l=>!savedBasics.includes(l.id))),basicsPractice:false,basicsAnswer:null,basicsCelebrate:'',basicsReplay:false,basicsTaps:0,basicsLinkNotice:'',journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
     unlocked(i){return this.state.demo||new Date()>=new Date(2026,11,i+1);}
     playChime(){if(!this.state.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ctx=this.audio||(this.audio=new Audio());ctx.resume().then(()=>{[523.25,659.25,783.99].forEach((freq,j)=>{const t=ctx.currentTime+j*.11,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.42);});}).catch(()=>{});}catch{}}
-    open(i){if(Number.isInteger(i)&&this.unlocked(i))this.playChime();this.setState({selected:i,practiceEnd:0,practiceRemaining:300},()=>{if(!this.dialog.current.open)this.dialog.current.showModal()});}
+    open(i){
+      if(i!=='booking'&&(!Number.isInteger(i)||i<0||i>=lessons.length))return;
+      if(Number.isInteger(i)&&this.unlocked(i))this.playChime();
+      this.setState({selected:i,practiceEnd:0,practiceRemaining:300},()=>{
+        if(this.dialog.current&&!this.dialog.current.open)this.dialog.current.showModal();
+      });
+    }
     close(){this.dialog.current.close();}
     complete(){const i=this.state.selected;if(!Number.isInteger(i)||!this.unlocked(i)||this.state.done.includes(i))return;const done=[...this.state.done,i];save(this.state.demo,done);const ornament=done.length%5===0?ornaments[done.length/5-1]:'';
       this.setState({done,houseNotice:'Нота за день '+(i+1)+' добавлена. '+(ornament?'Открыто украшение: '+ornament+'.':''),houseFoxReward:{day:i+1,ornament}});
       this.close();
       clearTimeout(this.houseFoxTimeout);
       this.houseFoxTimeout=setTimeout(()=>this.setState({houseFoxReward:null}),2600);}
-    componentDidMount(){this.clock=setInterval(()=>this.setState({now:Date.now()}),1000);this.onAppHash=()=>{const hash=window.location.hash;const view=pageForHash(hash);this.setState({appView:view,...(view!=='seasonal'?{houseFoxReward:null}:{}),...(view!=='learn'?{basicsCelebrate:''}:{})},()=>{const lessonIndex=basics.findIndex(l=>hash==='#basics-'+l.id);if(lessonIndex>=0&&this.basicUnlocked(lessonIndex)&&lessonIndex!==this.state.basicsIndex)this.selectBasic(lessonIndex);requestAnimationFrame(()=>{const target=document.getElementById(lessonIndex>=0?'basics':hash==='#gallery'?'lessons':['#gift','#advent'].includes(hash)?'house':['#post-christmas-sheet-music','#post-christmas-music-light'].includes(hash)?'feed':hash.slice(1));if(target)target.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo(0,0);});});};window.addEventListener('hashchange',this.onAppHash);if(window.location.hash)this.onAppHash();}
+    componentDidMount(){
+      this.clock=setInterval(()=>this.setState({now:Date.now()}),1000);
+      this.onAppHash=()=>{
+        const hash=window.location.hash,view=pageForHash(hash),lessonIndex=basics.findIndex(l=>hash==='#basics-'+l.id);
+        const locked=lessonIndex>=0&&!this.basicUnlocked(lessonIndex);
+        this.setState({appView:view,basicsLinkNotice:locked?'Урок «'+basics[lessonIndex].title+'» откроется после предыдущих. Пока можно пройти доступный урок.':'',...(view!=='seasonal'?{houseFoxReward:null}:{}),...(view!=='learn'?{basicsCelebrate:''}:{})},()=>{
+          if(lessonIndex>=0&&!locked){
+            this.selectBasic(lessonIndex,{focus:true});
+            return;
+          }
+          requestAnimationFrame(()=>{
+            const target=document.getElementById(locked?'basics':hash==='#gallery'?'lessons':['#gift','#advent'].includes(hash)?'house':['#post-christmas-sheet-music','#post-christmas-music-light'].includes(hash)?'feed':hash.slice(1));
+            if(target)target.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo(0,0);
+          });
+        });
+      };
+      window.addEventListener('hashchange',this.onAppHash);
+      if(window.location.hash)this.onAppHash();
+    }
     componentWillUnmount(){if(this.onAppHash)window.removeEventListener('hashchange',this.onAppHash);clearInterval(this.clock);clearTimeout(this.noteTimeout);clearTimeout(this.houseFoxTimeout);if(this.audio)this.audio.close().catch(()=>{});}
     countdown(){const now=this.state.now;const first=+new Date(2026,11,1),last=+new Date(2026,11,25);let target=first,label='До первого окна';if(now>=first&&now<last){const t=new Date(now);t.setHours(24,0,0,0);target=+t;label='До следующего окна';}else if(now>=last)return null;const n=Math.max(0,Math.ceil((target-now)/1000));return {label,parts:[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60]};}
     practiceLeft(){return Math.max(0,this.state.practiceEnd?Math.ceil((this.state.practiceEnd-this.state.now)/1000):this.state.practiceRemaining);}
@@ -157,10 +189,76 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       try{await navigator.clipboard.writeText(title+'\n'+url);status('Ссылка скопирована.');}catch{status('Скопируй ссылку из поля ниже или выбери Telegram.');}
     }
     basicUnlocked(index,done=this.state.basicsDone){return Number.isInteger(index)&&index>=0&&index<basics.length&&(index===0||done.includes(basics[index].id)||basics.slice(0,index).every(l=>done.includes(l.id)));}
-    selectBasic(index){if(!this.basicUnlocked(index))return;this.setState({basicsIndex:index,basicsPractice:false,basicsAnswer:null,basicsCelebrate:''});}
-    confirmBasicPractice(){this.setState({basicsPractice:true});}
-    answerBasic(index){const lesson=basics[this.state.basicsIndex];if(!lesson||!Number.isInteger(index)||index<0||index>=lesson.options.length||!this.state.basicsPractice||this.state.basicsAnswer===lesson.answer)return;this.setState({basicsAnswer:index});}
-    completeBasic(){const l=basics[this.state.basicsIndex];if(!l||!this.basicUnlocked(this.state.basicsIndex)||!this.state.basicsPractice||this.state.basicsAnswer!==l.answer||this.state.basicsDone.includes(l.id))return;this.setState(s=>({basicsDone:Array.from(new Set([...s.basicsDone,l.id])),basicsCelebrate:l.id}),()=>{try{localStorage.setItem(basicsKey,JSON.stringify(this.state.basicsDone));}catch{}});}
+    focusBasic(id){
+      if(typeof document==='undefined')return;
+      const target=document.getElementById(id);
+      if(!target)return;
+      target.focus({preventScroll:true});
+      const stage=target.closest('.lesson-stage'),action=stage?.querySelector('.basic-action');
+      const box=target.getBoundingClientRect(),nav=document.querySelector('.app-tabbar');
+      const usableBottom=Math.min(window.innerHeight,nav?.getClientRects().length?nav.getBoundingClientRect().top:window.innerHeight);
+      const actionBelow=action&&action.getBoundingClientRect().bottom>usableBottom-12;
+      if(box.top<12||box.bottom>usableBottom-16||actionBelow||id==='basic-lesson-title'){
+        (actionBelow&&stage?stage:target).scrollIntoView({block:'start',behavior:'instant'});
+      }
+    }
+    selectBasic(index,{focus=false}={}){
+      if(!this.basicUnlocked(index))return;
+      const show=()=>{if(focus)this.focusBasic('basic-lesson-title');};
+      if(index===this.state.basicsIndex){show();return;}
+      this.setState({basicsIndex:index,basicsPractice:false,basicsAnswer:null,basicsCelebrate:'',basicsReplay:false,basicsTaps:0},show);
+    }
+    navigateBasic(index){
+      if(!this.basicUnlocked(index))return;
+      const hash='#basics-'+basics[index].id;
+      if(typeof window!=='undefined'&&window.location.hash!==hash)window.location.hash=hash;
+      else this.selectBasic(index,{focus:true});
+    }
+    confirmBasicPractice(){
+      const l=basics[this.state.basicsIndex];
+      if(this.state.basicsPractice||(!this.state.basicsReplay&&this.state.basicsDone.includes(l.id)))return;
+      this.setState({basicsPractice:true},()=>this.focusBasic('basic-step-title'));
+    }
+    answerBasic(index){
+      const lesson=basics[this.state.basicsIndex];
+      if(!lesson||!Number.isInteger(index)||index<0||index>=lesson.options.length||!this.state.basicsPractice||this.state.basicsAnswer===lesson.answer)return;
+      this.setState({basicsAnswer:index},()=>{
+        if(index===lesson.answer)this.focusBasic('basic-feedback-title');
+        else this.focusBasic('basic-retry-'+index);
+      });
+    }
+    completeBasic(){
+      const index=this.state.basicsIndex,l=basics[index];
+      if(!l||!this.basicUnlocked(index)||!this.state.basicsPractice||this.state.basicsAnswer!==l.answer)return;
+      if(this.state.basicsReplay){
+        this.setState({basicsReplay:false,basicsPractice:false,basicsAnswer:null,basicsCelebrate:''},()=>this.focusBasic('basic-reward-title'));
+        return;
+      }
+      this.setState(s=>{
+        if(s.basicsIndex!==index||s.basicsDone.includes(l.id))return null;
+        const saved=loadBasics();
+        const done=basics.filter(item=>item.id===l.id||saved.includes(item.id)||s.basicsDone.includes(item.id)).map(item=>item.id);
+        return {basicsDone:done,basicsCelebrate:saved.includes(l.id)?'':l.id,basicsPractice:false,basicsAnswer:null};
+      },()=>{
+        try{localStorage.setItem(basicsKey,JSON.stringify(this.state.basicsDone));}catch{}
+        this.focusBasic('basic-reward-title');
+      });
+    }
+    replayBasic(){
+      const l=basics[this.state.basicsIndex];
+      if(!this.state.basicsDone.includes(l.id))return;
+      this.setState({basicsReplay:true,basicsPractice:false,basicsAnswer:null,basicsCelebrate:'',basicsTaps:0},()=>this.focusBasic('basic-lesson-title'));
+    }
+    renderBasicPractice(l){
+      if(l.id==='pitch')return h('div',{className:'lesson-practice-tools',role:'group','aria-label':'Пример высоты звука'},
+        h('button',{type:'button',className:'lesson-secondary','data-playing':this.state.labNote===0,onClick:()=>this.playNote(0)},'🔊 Низкая нота'),
+        h('button',{type:'button',className:'lesson-secondary','data-playing':this.state.labNote===4,onClick:()=>this.playNote(4)},'🔊 Высокая нота'),
+        h('p',{className:'lesson-tool-status',role:'status'},this.state.labError||(this.state.labNote===0?'Звучит низкая нота.':this.state.labNote===4?'Звучит высокая нота.':'')));
+      if(l.id==='rhythm')return h('div',{className:'lesson-practice-tools',role:'group','aria-label':'Четыре удара'},
+        h('button',{type:'button',className:'lesson-secondary',onClick:()=>this.setState(s=>({basicsTaps:s.basicsTaps===4?1:s.basicsTaps+1}))},this.state.basicsTaps===4?'Начать заново':'Отбить удар'),
+        h('p',{className:'lesson-tool-status',role:'status'},this.state.basicsTaps+' из 4 ударов'+(this.state.basicsTaps===4?'. Получилось! Можно перейти к вопросу.':'')));
+      return null;
+    }
     musicalMedallion(index){
       const drawings=[
         [h('path',{d:'M16 28h23c13 0 13-16 3-16-5 0-8 3-8 6'}),h('path',{d:'M12 37h37c13 0 13 16 3 16-5 0-8-3-8-6'}),h('path',{d:'M21 45h12'})],
@@ -191,27 +289,46 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       const item=trainerItems[id],liked=!!this.state.trainerLikes[id],status=this.state.trainerStatus[id]||'',url=this.trainerUrl(id);
       return h('div',{className:'trainer-social','data-trainer':id},h('div',{className:'trainer-actions'},h('button',{type:'button',className:'trainer-like','aria-pressed':liked,'aria-label':'Нравится: '+item.title,onClick:()=>this.toggleTrainerLike(id)},h('span',{'aria-hidden':true},liked?'♥':'♡'),liked?'Нравится':'Лайк'),h('button',{type:'button',className:'trainer-share',onClick:()=>this.shareTrainer(id),'aria-label':'Поделиться: '+item.title},h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,'aria-hidden':true},h('path',{d:'M12 16V3m-5 5 5-5 5 5M5 12v8h14v-8',strokeLinecap:'round',strokeLinejoin:'round'})),'Поделиться'),h('a',{href:'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(item.title+' — VOICE BY IRA'),target:'_blank',rel:'noopener noreferrer','aria-label':'Поделиться в Telegram: '+item.title},'Telegram')),h('small',{className:'trainer-local-note'},'Лайк сохраняется на твоём устройстве.'),h('p',{className:'trainer-share-status',role:'status'},status),status.startsWith('Скопируй')&&h('input',{className:'trainer-share-link',readOnly:true,value:url,'aria-label':'Ссылка: '+item.title}));}
     renderBasics(){
-      const s=this.state,l=basics[s.basicsIndex],done=s.basicsDone.includes(l.id),correct=s.basicsAnswer===l.answer,all=s.basicsDone.length===basics.length;
+      const s=this.state,l=basics[s.basicsIndex],done=s.basicsDone.includes(l.id),correct=s.basicsAnswer===l.answer;
+      const earned=s.basicsDone.length,next=basics.findIndex(v=>!s.basicsDone.includes(v.id)),all=next===-1;
+      const summary=done&&!s.basicsReplay,step=summary||correct?3:s.basicsPractice?2:1,fresh=s.basicsCelebrate===l.id;
+      const title=summary?(fresh?'Урок пройден! +1 музыкальная нота':'Урок уже пройден'):null;
       return h('section',{id:'basics',className:'vocal-basics','aria-labelledby':'basics-title'},
         h('div',{className:'human-kicker'},'VOICE BY IRA / МИНИ-ШКОЛА'),
         h('h2',{id:'basics-title'},'Основы вокала'),
-        h('p',null,'Пять коротких уроков: узнай принцип, попробуй и проверь понимание. Проходи в своём темпе.'),this.trainerSocial('school'),
-        h('div',{className:'basics-progress game-progress'},h('div',{className:'game-progress-label'},h('strong',null,'Пройдено '+s.basicsDone.length+' из '+basics.length),h('span',{className:'game-notes','aria-label':'Получено нот: '+s.basicsDone.length},'♫ '+s.basicsDone.length)),h('div',{className:'game-progress-track','aria-hidden':true},h('div',{style:{width:(100*s.basicsDone.length/basics.length)+'%'}})),h('progress',{value:s.basicsDone.length,max:basics.length,'aria-label':'Прогресс основ вокала'})),
-        this.renderMusicStaff(),
-        h('div',{className:'basics-topics game-path musical-winding-path',role:'group','aria-label':'Выбрать урок'},basics.map((v,i)=>{
-          const finished=s.basicsDone.includes(v.id),open=this.basicUnlocked(i),selected=i===s.basicsIndex;
-          return h('button',{key:v.id,type:'button',className:'game-node game-tone-'+i+(finished?' game-done':'')+(selected?' game-current':''),disabled:!open,'aria-pressed':selected,'aria-label':v.title+(finished?', пройден':open?', доступен':', пока закрыт'),onClick:()=>this.selectBasic(i)},h('span',{className:'game-disc','aria-hidden':true},this.musicalMedallion(i),h('span',{className:'medallion-state'},finished?'✓':open?'':h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},h('rect',{x:5,y:10,width:14,height:11,rx:2}),h('path',{d:'M8 10V7a4 4 0 0 1 8 0v3'})))),h('strong',null,v.title),h('small',null,finished?'Пройден':selected?'Сейчас':open?'Открыт':'После предыдущего'));
-        })),
+        h('div',{className:'basics-progress game-progress lesson-progress'},h('div',{className:'game-progress-label'},h('strong',null,'Уроки: '+earned+'/'+basics.length),h('span',{className:'lesson-totals'},h('span',{className:'game-notes','aria-label':'Получено музыкальных нот: '+earned},'♫ '+earned),h('span',{className:'lesson-points','aria-label':'Баллы: '+(earned*pointsPerLesson)},'✦ '+(earned*pointsPerLesson)+' б.')),h('a',{href:'#basic-route'},'Все уроки')),h('div',{className:'game-progress-track','aria-hidden':true},h('div',{style:{width:(100*earned/basics.length)+'%'}})),h('progress',{value:earned,max:basics.length,'aria-label':'Прогресс основ вокала'})),
+        s.basicsLinkNotice&&h('p',{className:'lesson-link-notice',role:'status'},s.basicsLinkNotice),
         h('article',{className:'basics-card game-lesson game-tone-'+s.basicsIndex,key:l.id,'aria-labelledby':'basic-lesson-title'},
-          h('div',{className:'basic-heading game-heading'},h('div',{className:'basic-icon','aria-hidden':true},this.musicalMedallion(s.basicsIndex)),h('div',null,h('small',null,'УРОК '+(s.basicsIndex+1)+' / '+basics.length),h('h3',{id:'basic-lesson-title'},l.title))),
-          this.trainerSocial(l.id),
-          h('div',{className:'basic-theory'},h('h4',null,'01 · Узнай'),h('p',null,l.theory)),
-          h('div',{className:'basic-practice'},h('h4',null,'02 · Попробуй'),h('p',null,l.practice),l.lab&&h('a',{href:'#lab'},'Открыть музыкальную лабораторию →'),h('button',{type:'button',className:'basic-action',disabled:s.basicsPractice,onClick:()=>this.confirmBasicPractice()},s.basicsPractice?'✓ Практика отмечена':'Я попробовал(а)')),
-          h('div',{className:'basic-quiz'},h('h4',null,'03 · Проверь себя'),h('p',null,l.question),!s.basicsPractice&&h('p',{className:'basic-hint'},'Сначала отметь практику.'),h('div',{className:'basic-options',role:'group','aria-label':l.question},l.options.map((label,i)=>h('button',{key:i,type:'button',disabled:!s.basicsPractice||correct,'aria-pressed':s.basicsAnswer===i,className:s.basicsAnswer===i?(correct?'basic-correct':'basic-retry'):'',onClick:()=>this.answerBasic(i)},label))),
-          h('div',{className:'game-feedback'+(s.basicsAnswer===null?' game-feedback-empty':correct?' game-feedback-good':' game-feedback-retry'),key:l.id+'-'+s.basicsAnswer},s.basicsAnswer!==null&&mascot('feedback-fox',correct?'nod':'encourage'),h('div',null,h('strong',null,s.basicsAnswer===null?'':correct?'Отлично!':'Ещё одна попытка'),h('p',{className:'basic-feedback',role:'status'},s.basicsAnswer===null?'':correct?l.explanation:'Не совсем. Перечитай объяснение в первом шаге и попробуй другой ответ.')))),
-          s.basicsCelebrate===l.id&&h('div',{className:'game-celebration',role:'status'},mascot('lesson-reward-fox','celebrate'),h('strong',null,'Урок пройден! +1 музыкальная нота'),h('small',null,s.basicsDone.length===basics.length?'Вся дорожка завершена.':'Следующий шаг на дорожке открыт.')),
-          correct&&h('div',{className:'basic-finish'},h('button',{type:'button',className:'basic-action',disabled:done,onClick:()=>this.completeBasic()},done?'✓ Урок пройден':'Завершить урок'),done&&s.basicsIndex<basics.length-1&&this.basicUnlocked(s.basicsIndex+1)&&h('button',{type:'button',className:'basic-action',onClick:()=>this.selectBasic(s.basicsIndex+1)},'Следующий урок →'))),
-        all&&h('div',{className:'basics-complete',role:'status'},h('span',{className:'game-final-star','aria-hidden':true},'✦'),h('strong',null,'Твой первый музыкальный шаг!'),h('p',null,'Все пять уроков пройдены. Пять музыкальных нот собраны.'),h('p',null,'Теперь можно обсудить личный музыкальный маршрут с Ириной.'),h('a',{href:'#journey',className:'basic-action'},'Подобрать занятия →')),
+          h('div',{className:'basic-heading game-heading'},h('div',{className:'basic-icon','aria-hidden':true},this.musicalMedallion(s.basicsIndex)),h('div',null,h('small',null,'УРОК '+(s.basicsIndex+1)+' / '+basics.length+' · ≈1 МИН'),h('h3',{id:'basic-lesson-title',tabIndex:-1},l.title))),
+          h('ol',{className:'lesson-steps','aria-label':'Этапы урока'},['Попробуй','Проверь себя','Итог'].map((name,i)=>h('li',{key:name,'aria-current':step===i+1?'step':undefined},h('span',{'aria-hidden':true},step>i+1?'✓':String(i+1)),name))),
+          step===1&&h('div',{className:'basic-practice lesson-stage'},
+            h('h4',null,'Попробуй сейчас'),h('p',{className:'lesson-exercise'},l.practice),
+            this.renderBasicPractice(l),
+            h('button',{type:'button',className:'basic-action',onClick:()=>this.confirmBasicPractice()},'Я попробовал(а)'),
+            h('small',{className:'lesson-under-action'},'Дальше один вопрос. Микрофон не нужен.'),
+            h('details',{className:'lesson-theory'},h('summary',null,'Почему так?'),h('p',null,l.theory))),
+          step===2&&h('div',{className:'basic-quiz lesson-stage'},
+            h('h4',{id:'basic-step-title',tabIndex:-1},l.question),
+            h('div',{className:'basic-options',role:'group','aria-labelledby':'basic-step-title'},l.options.map((label,i)=>h('div',{key:i,className:'lesson-answer'},
+              h('button',{type:'button','aria-pressed':s.basicsAnswer===i,'aria-describedby':s.basicsAnswer===i?'basic-retry-'+i:undefined,className:s.basicsAnswer===i?'basic-retry':'',onClick:()=>this.answerBasic(i)},label),
+              s.basicsAnswer===i&&h('div',{className:'game-feedback game-feedback-retry',key:l.id+'-'+i},mascot('feedback-fox','encourage'),h('div',null,h('p',{className:'basic-feedback',id:'basic-retry-'+i,tabIndex:-1},'Не совсем. '+basicsHints[l.id]+' Попробуй ещё раз.')))))),
+            h('details',{className:'lesson-theory'},h('summary',null,'Напомнить главное'),h('p',null,l.theory))),
+          step===3&&!summary&&h('div',{className:'lesson-stage'},
+            h('div',{className:'game-feedback game-feedback-good'},mascot('feedback-fox','nod'),h('div',null,h('h4',{id:'basic-feedback-title',tabIndex:-1},'Верно!'),h('p',{className:'basic-feedback'},l.explanation))),
+            h('button',{type:'button',className:'basic-action',onClick:()=>this.completeBasic()},'Завершить урок')),
+          summary&&h('div',{className:'lesson-stage lesson-summary'},
+            h('div',{className:fresh?'game-celebration':'lesson-previous-reward'},fresh&&mascot('lesson-reward-fox','celebrate'),h('h4',{id:'basic-reward-title',tabIndex:-1,'aria-describedby':fresh?'basic-points-reward':undefined},title),fresh&&h('strong',{className:'lesson-points-reward',id:'basic-points-reward'},'+'+pointsPerLesson+' баллов'),h('small',null,fresh?(all?'Вся дорожка завершена.':'Следующий шаг на дорожке открыт.'):'Нота и баллы за этот урок уже получены.')),
+            h('p',{className:'lesson-principle'},h('strong',null,'Что запомнить. '),l.explanation),
+            all?h('a',{className:'basic-action',href:'#lab'},'В музыкальную лабораторию →'):h('button',{type:'button',className:'basic-action',onClick:()=>this.navigateBasic(next)},'Следующий урок →'),
+            h('button',{type:'button',className:'lesson-secondary lesson-replay',onClick:()=>this.replayBasic()},'Повторить урок')),
+          this.trainerSocial(l.id)),
+        h('div',{id:'basic-route',className:'lesson-route','aria-labelledby':'basic-route-title'},
+          h('h3',{id:'basic-route-title'},'Твоя дорожка'),h('p',null,'За первый проход урока: 1 музыкальная нота и '+pointsPerLesson+' баллов. Повторять можно без ограничений.'),
+          h('div',{className:'basics-topics game-path musical-winding-path',role:'group','aria-label':'Выбрать урок'},basics.map((v,i)=>{
+            const finished=s.basicsDone.includes(v.id),open=this.basicUnlocked(i),selected=i===s.basicsIndex;
+            return h('button',{key:v.id,type:'button',className:'game-node game-tone-'+i+(finished?' game-done':'')+(selected?' game-current':''),disabled:!open,'aria-pressed':selected,'aria-label':v.title+(finished?', пройден':open?', доступен':', пока закрыт'),onClick:()=>this.navigateBasic(i)},h('span',{className:'game-disc','aria-hidden':true},this.musicalMedallion(i),h('span',{className:'medallion-state'},finished?'✓':open?'':h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2},h('rect',{x:5,y:10,width:14,height:11,rx:2}),h('path',{d:'M8 10V7a4 4 0 0 1 8 0v3'})))),h('strong',null,v.title),h('small',null,finished?'Пройден':selected?'Сейчас':open?'Открыт':'После предыдущего'));
+          })),this.renderMusicStaff(),this.trainerSocial('school')),
+        all&&h('div',{className:'basics-complete'},h('span',{className:'game-final-star','aria-hidden':true},'✦'),h('strong',null,'Твой первый музыкальный шаг!'),h('p',null,'Все пять уроков пройдены. Собрано пять нот и '+(basics.length*pointsPerLesson)+' баллов.'),h('a',{href:'#journey',className:'lesson-secondary'},'Подобрать занятия с Ириной →')),
         h('p',{className:'note'},'Прогресс хранится на этом устройстве. Тест проверяет понимание, а не качество голоса. Упражнения ознакомительные, без записи звука.'));
     }
     renderFeed(){
@@ -244,18 +361,18 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
         const amount=done.filter(i=>i>=c.start&&i<c.end).length;
         const windows=lessons.slice(c.start,c.end).map((lesson,j)=>{
           const i=c.start+j,open=this.unlocked(i),finished=done.includes(i);
-          return h('button',{key:i,className:'window story-window'+(!open?' locked':'')+(finished?' done':'')+(i===next?' next-window':''),'aria-label':'День '+(i+1)+(open?', '+lesson[0]:', закрыто')+(finished?', выполнено':''),onClick:()=>this.open(i)},h('span',{className:'window-number'},pad(i+1)),h('small',{'aria-hidden':true},finished?'♫':open?'✦':'·'));
+          return h('button',{key:i,type:'button',className:'window story-window'+(!open?' locked':'')+(finished?' done':'')+(i===next?' next-window':''),'aria-haspopup':'dialog','aria-label':'День '+(i+1)+(open?', '+lesson[0]:', закрыто')+(finished?', выполнено':''),onClick:()=>this.open(i)},h('span',{className:'window-number'},pad(i+1)),h('small',{'aria-hidden':true},finished?'♫':open?'✦':'·'));
         });
         return h('div',{className:'house-room '+c.theme,key:c.theme},h('div',{className:'room-label'},h('span',{'aria-hidden':true},c.symbol),h('strong',null,c.title),h('small',null,amount+'/'+(c.end-c.start))),h('div',{className:'room-windows'},windows));
       });
-      const heading=h('div',{className:'section-heading'},h('div',null,h('div',{className:'eyebrow'},'01 / МУЗЫКАЛЬНЫЙ ДОМ'),h('h2',null,'Дом, который',h('br'),h('em',null,'оживает.'))),h('div',null,h('p',null,'25 окон, четыре музыкальные главы. Каждое выполненное задание зажигает новую ноту.'),h('button',{className:'today-button',onClick:()=>this.open(next>=0?next:today)},next>=0?'Открыть следующее окно ↗':done.length===25?'Повторить урок ↗':'Проверить окно дня ↗')));
+      const heading=h('div',{className:'section-heading'},h('div',null,h('div',{className:'eyebrow'},'01 / МУЗЫКАЛЬНЫЙ ДОМ'),h('h2',null,'Дом, который',h('br'),h('em',null,'оживает.'))),h('div',null,h('p',null,'25 окон, четыре музыкальные главы. Каждое выполненное задание зажигает новую ноту.'),h('button',{type:'button',className:'today-button','aria-haspopup':'dialog',onClick:()=>this.open(next>=0?next:today)},next>=0?'Открыть следующее окно ↗':done.length===25?'Повторить урок ↗':'Проверить окно дня ↗')));
       const facade=h('div',{className:'house story-house'},h('div',{className:'house-sign'},'М У З Ы К А Л Ь Н Ы Й  Д О М'),h('div',{className:'house-garland','aria-hidden':true},Array.from({length:15},(_,i)=>h('i',{key:i}))),h('div',{className:'story-rooms'},rooms),h('div',{className:'house-entry'},mascot('house-entry-fox'),h('a',{className:'door',href:'#lessons'},'Студия Ирины'),h('span',{className:'house-lantern','aria-hidden':true},'✦')));
       const scene=h('div',{className:'scene story-scene'},h('div',{className:'snow','aria-hidden':true}),h('div',{className:'chimney','aria-hidden':true},h('i',{className:'smoke'}),h('i',{className:'smoke smoke-two'})),h('div',{className:'roof story-roof'},h('span',{'aria-hidden':true},'★'),h('div',{className:'roof-medallion','aria-hidden':true},'♫')),facade,h('div',{className:'ground'}),h('div',{className:'evergreen left','aria-hidden':true}),h('div',{className:'evergreen right','aria-hidden':true}));
       const notes=h('div',{className:'note-collection','aria-label':'Коллекция музыкальных нот'},lessons.map((_,i)=>h('span',{key:i,className:done.includes(i)?'earned':'','aria-label':'Нота '+(i+1)+(done.includes(i)?', получена':', ещё не получена')},done.includes(i)?'♫':'·')));
       const decorations=h('div',{className:'ornament-collection'},rewards.map(x=>h('div',{key:x.threshold,className:x.earned?'earned':''},h('span',{'aria-hidden':true},x.earned?'✦':'◇'),h('strong',null,x.name),h('small',null,x.earned?'Получено':x.threshold+' нот'))));
       const collection=h('div',{className:'house-collection'},h('h3',null,'Твоя мелодия'),h('p',null,done.length+' из 25 нот · '+rewards.filter(x=>x.earned).length+' из 5 украшений'),notes,decorations);
       const finale=done.length===25&&h('div',{className:'house-finale',role:'status'},h('strong',null,'Твой музыкальный дом сияет!'),h('p',null,'Все окна пройдены. Сохрани свою музыкальную мечту и при желании обсуди её с Ириной.'),h('a',{className:'cta',href:'#contacts'},'Познакомиться с Ириной ↗'));
-      const stage=h('div',{className:'calendar-stage story-stage reward-level-'+Math.floor(done.length/5)},h('div',{className:'stage-caption'},h('span',null,'ДОМ ТВОЕГО ГОЛОСА'),h('span',null,demo?'ДЕМО':'1–25 ДЕКАБРЯ')),h('div',{className:'story-sky','aria-hidden':true},h('span',null,'✦'),h('span',null,'✧'),h('span',null,'✦'),h('span',null,'✧')),scene,h('div',{className:'progress'},h('span',{'aria-live':'polite'},done.length+' / 25 выполнено'),h('div',{className:'track',role:'progressbar','aria-label':'Выполненные задания','aria-valuemin':0,'aria-valuemax':25,'aria-valuenow':done.length},h('div',{style:{width:done.length/25*100+'%'}}))),h('div',{className:'legend'},'✦ Доступно    · Скоро    ♫ Выполнено'),h('div',{className:'fox-companion'},mascot('house-companion-fox'),h('div',null,h('strong',null,done.length===25?'Дом сияет благодаря тебе!':done.length?'Твой голос зажигает огни.':'Добро пожаловать в музыкальный дом.'),h('p',null,done.length===25?'Все 25 нот собраны. Возвращайся к любимым упражнениям.':'Здесь можно заниматься в своём темпе. Пропущенные дни не исчезают.'))),h('p',{className:'house-notice',role:'status','aria-live':'polite'},houseNotice),collection,finale);
+      const stage=h('div',{className:'calendar-stage story-stage reward-level-'+Math.floor(done.length/5)},h('div',{className:'stage-caption'},h('span',null,'ДОМ ТВОЕГО ГОЛОСА'),h('span',null,demo?'ДЕМО':'1–25 ДЕКАБРЯ')),h('div',{className:'story-sky','aria-hidden':true},h('span',null,'✦'),h('span',null,'✧'),h('span',null,'✦'),h('span',null,'✧')),scene,h('div',{className:'progress'},h('span',{'aria-live':'polite'},done.length+' / 25 выполнено'),h('div',{className:'track',role:'progressbar','aria-label':'Выполненные задания','aria-valuemin':0,'aria-valuemax':25,'aria-valuenow':done.length},h('div',{style:{width:done.length/25*100+'%'}}))),h('div',{className:'legend'},'✦ Доступно    · Скоро    ♫ Выполнено'),h('div',{className:'fox-companion'},mascot('house-companion-fox'),h('div',null,h('strong',null,done.length===25?'Дом сияет благодаря тебе!':done.length?'Твой голос зажигает огни.':'Добро пожаловать в музыкальный дом.'),h('p',null,done.length===25?'Все 25 нот собраны. Возвращайся к любимым упражнениям.':'Лисёнок поможет открыть доступное окно. Пропущенные дни не исчезают.'))),h('p',{className:'house-notice',role:'status','aria-live':'polite'},houseNotice),collection,finale);
       const reward=this.state.houseFoxReward;
       // The note's real status is already announced by .house-notice. This short-lived
       // visual companion also works when the window was opened from the page heading.
@@ -265,6 +382,37 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       const preview=h('div',{className:'preview-row'},h('label',{className:'preview'},h('input',{type:'checkbox',checked:demo,onChange:e=>{const demo=e.target.checked;this.setState({demo,done:load(demo),houseNotice:'',houseFoxReward:null})}}),'Предпросмотр всех уроков'),h('span',null,'Прогресс режимов сохраняется отдельно.'));
       const nudge=done.length>0&&h('aside',{className:'nudge'},h('div',null,h('strong',null,done.length===25?'Ты завершил адвент!':'Первый шаг уже сделан.'),h('p',null,'Если хочется обратной связи и индивидуального подхода, познакомься с форматом уроков.')),h('button',{className:'cta',onClick:()=>this.open('booking')},'Узнать о занятиях ↗'));
       const count=this.countdown();const timer=count?h('div',{className:'advent-clock'},h('span',null,count.label),h('strong',null,count.parts.map(pad).join(' : ')),h('small',null,'дни · часы · минуты · секунды')):h('p',{className:'advent-clock'},'Все окна адвента открыты.');return h('section',{className:'calendar',id:'house'},heading,timer,stage,preview,nudge,rewardToast);
+    }
+    renderHouseWindowScene(selected,available,finished){
+      const chapter=this.houseChapter(selected);
+      return h('div',{key:selected,className:'house-window-scene house-window-'+chapter.theme+(available?' is-openable':' is-locked'),'aria-hidden':true},
+        h('div',{className:'house-window-sparks'},h('i',null,'✧'),h('i',null,'✦'),h('i',null,'✧')),
+        available&&h('div',{className:'house-window-greeting'},
+          mascot('house-window-fox','opening'),
+          h('div',null,h('small',null,'ЛИСЁНОК РЯДОМ'),h('strong',null,finished?'Снова вместе!':'Открываем вместе!'))),
+        h('i',{className:'house-window-shutter shutter-left'}),
+        h('i',{className:'house-window-shutter shutter-right'}),
+        available
+          ?h('i',{className:'house-window-latch'},'✧')
+          :h('svg',{className:'house-window-lock',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round'},h('rect',{x:5,y:10,width:14,height:11,rx:2}),h('path',{d:'M8 10V7a4 4 0 1 1 8 0v3m-4 5v1'})));
+    }
+    renderAdventDialog(pad){
+      const {selected,done,practiceEnd}=this.state;
+      const booking=selected==='booking',valid=Number.isInteger(selected)&&selected>=0&&selected<lessons.length;
+      const available=valid&&this.unlocked(selected),finished=valid&&done.includes(selected);
+      const left=this.practiceLeft(),running=!!practiceEnd&&left>0;
+      return h('dialog',{className:valid?'house-window-dialog':undefined,ref:this.setDialog,'aria-labelledby':'lessonTitle','aria-describedby':'lessonDescription',onClose:()=>this.setState({practiceEnd:0,practiceRemaining:300})},
+        h('button',{type:'button',className:'close','aria-label':'Закрыть',onClick:()=>this.close()},'×'),
+        valid&&this.renderHouseWindowScene(selected,available,finished),
+        h('div',{className:'lesson-type'},booking?'Индивидуальный вокал':valid?`Окно ${selected+1} · ${selected+1} декабря · ${this.houseChapter(selected)?.title||''}`:''),
+        h('h2',{id:'lessonTitle'},booking?'Хочу заниматься с Ирой':available?lessons[selected][0]:'Это окно ещё закрыто'),
+        h('p',{className:'lesson-text',id:'lessonDescription'},booking?'Напишите Ирине Сафоновой, чтобы обсудить знакомство с вокалом, индивидуальные занятия, стоимость и удобное время.':available?lessons[selected][1]:valid?`Возвращайся ${selected+1} декабря.`:''),
+        available&&h('div',{className:'practice'},
+          h('div',null,h('small',null,'ТАЙМЕР ПРАКТИКИ'),h('strong',null,pad(Math.floor(left/60))+':'+pad(left%60))),
+          h('button',{type:'button',className:'secondary',onClick:()=>this.togglePractice()},running?'Пауза':left===0?'Начать снова':'Старт'),
+          h('button',{type:'button',className:'secondary',onClick:()=>this.setState({practiceEnd:0,practiceRemaining:300})},'Сброс')),
+        h('p',{className:'note'},booking?'Напрямую преподавателю. Условия занятий согласовываются лично.':available?'Черновик упражнения. При дискомфорте остановись. Таймер необязателен.':''),
+        booking?this.contactLinks():h('button',{type:'button',className:'lesson-button',disabled:!available||finished,onClick:()=>this.complete()},!available?'Скоро откроется':finished?'Нота уже получена':'Выполнено — зажечь ноту'));
     }
     appPage(hash){return pageForHash(hash);}
     appIcon(id){
@@ -281,11 +429,9 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       return h('section',{className:'app-home-menu','aria-labelledby':'app-menu-title'},h('div',{className:'human-kicker'},'ТВОЙ ГОЛОС / ТВОЙ ВЫБОР'),h('h2',{id:'app-menu-title'},'С чего начнём?'),h('div',{className:'app-shortcuts'},entries.map(([href,icon,title,description])=>h('a',{key:href,href,className:'app-shortcut app-shortcut-'+icon},h('span',{className:'app-shortcut-icon'},this.appIcon(icon)),h('span',{className:'app-shortcut-copy'},h('strong',null,title),h('small',null,description)),h('span',{className:'app-shortcut-arrow','aria-hidden':true},'›')))));
     }
     render(){
-      const {demo,done,selected,sound}=this.state;
-      const booking=selected==='booking',valid=Number.isInteger(selected),available=valid&&this.unlocked(selected),finished=valid&&done.includes(selected);
+      const {demo,done,sound}=this.state;
       const next=lessons.findIndex((_,i)=>this.unlocked(i)&&!done.includes(i));
       const date=new Date(this.state.now);const today=date<new Date(2026,11,1)?0:date>=new Date(2026,11,25)?24:date.getDate()-1;
-      const left=this.practiceLeft(),running=!!this.state.practiceEnd&&left>0;
       const pad=n=>String(n).padStart(2,'0');
       return h('div',{className:'site '+(this.state.appView==='home'?'app-home':'app-inner')},
         h('header',{className:'nav'},h('a',{className:'brand',href:'#top'},mascot('brand-fox','hello'),h('span',{className:'brand-wordmark'},'voice',h('i',null,' by ira'))),this.appNavigation(),h('button',{className:'sound-toggle','aria-pressed':sound,onClick:()=>this.setState(s=>({sound:!s.sound}))},sound?'♫ Звук вкл.':'♪ Звук выкл.')),
@@ -295,7 +441,7 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
           this.appPanel('seasonal',h('a',{className:'app-back',href:'#top'},'← Главная'),this.renderHouse(next,today,pad))),
         h('div',{className:'mobile-booking app-tabbar'},this.appNavigation(true)),
         h('footer',null,h('span',null,'voice by ira / Ирина Сафонова / 2026'),h('span',null,'Демонстрационная версия'),h('button',{className:'secondary',onClick:()=>{if(window.confirm('Сбросить прогресс в текущем режиме?')){save(demo,[]);this.setState({done:[],houseNotice:'',houseFoxReward:null})}}},'Сбросить прогресс')),
-        h('dialog',{ref:this.setDialog,'aria-labelledby':'lessonTitle',onClose:()=>this.setState({practiceEnd:0,practiceRemaining:300})},h('button',{className:'close','aria-label':'Закрыть',onClick:()=>this.close()},'×'),valid&&h('div',{key:selected,className:'room-reveal '+(available?'room-open':'room-locked'),'aria-hidden':true},h('div',{className:'room-curtain left'}),h('div',{className:'room-curtain right'}),h('span',null,available?this.houseChapter(selected)?.symbol:'◇')),h('div',{className:'lesson-type'},booking?'Индивидуальный вокал':valid?`Окно ${selected+1} · ${selected+1} декабря · ${this.houseChapter(selected)?.title||''}`:''),h('h2',{id:'lessonTitle'},booking?'Хочу заниматься с Ирой':available?lessons[selected][0]:'Это окно ещё закрыто'),h('p',{className:'lesson-text'},booking?'Напишите Ирине Сафоновой, чтобы обсудить знакомство с вокалом, индивидуальные занятия, стоимость и удобное время.':available?lessons[selected][1]:valid?`Возвращайся ${selected+1} декабря.`:''),available&&h('div',{className:'practice'},h('div',null,h('small',null,'ТАЙМЕР ПРАКТИКИ'),h('strong',null,pad(Math.floor(left/60))+':'+pad(left%60))),h('button',{className:'secondary',onClick:()=>this.togglePractice()},running?'Пауза':left===0?'Начать снова':'Старт'),h('button',{className:'secondary',onClick:()=>this.setState({practiceEnd:0,practiceRemaining:300})},'Сброс')),h('p',{className:'note'},booking?'Напрямую преподавателю. Условия занятий согласовываются лично.':available?'Черновик упражнения. При дискомфорте остановись. Таймер необязателен.':''),booking?this.contactLinks():h('button',{className:'lesson-button',disabled:!available||finished,onClick:()=>this.complete()},!available?'Скоро откроется':finished?'Нота уже получена':'Выполнено — зажечь ноту')));
+        this.renderAdventDialog(pad));
     }
   };
 }

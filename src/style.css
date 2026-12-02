@@ -294,3 +294,58 @@ section{margin:0 0 64px}.section-heading{display:grid;grid-template-columns:1fr 
 
 /* VOCAL-025: three primary destinations, training inside learning. */
 .learning-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.learning-tools a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none}.app-bottom-nav .app-nav-item{font-size:12px}
+
+/* Lesson flow: put the current exercise first; the collection and path remain below it. */
+.vocal-basics>.human-kicker{color:var(--ink);opacity:.68}
+.lesson-progress{max-width:760px;margin:10px 0 12px;padding:4px 10px 8px;gap:4px}
+.lesson-progress .game-progress-label{flex-wrap:wrap;gap:0 6px}
+.lesson-progress .game-progress-label>a{display:inline-flex;align-items:center;min-height:44px;padding:0 3px;color:#654234;font-size:12px;text-underline-offset:3px;margin-left:auto}
+.lesson-progress .game-progress-track{height:7px}
+.lesson-totals{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lesson-totals .game-notes,.lesson-points{padding:5px 8px;border-radius:20px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.lesson-points{background:#e8f0db;color:#3d542f}
+.lesson-points-reward{font-size:15px}
+.lesson-link-notice{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.game-lesson{gap:9px;animation:none;min-width:0}
+.game-lesson .game-heading{padding:10px 12px}
+.game-lesson .basic-heading h3{line-height:1.04;scroll-margin-top:16px}
+.game-lesson .basic-heading h3:focus-visible{outline-color:#fff8ea}
+.lesson-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
+.lesson-steps li{display:flex;gap:6px;align-items:center;justify-content:center;text-align:center;padding:5px 3px;border-radius:10px;font-size:12px;line-height:1.2;color:#684e44}
+.lesson-steps li>span{display:grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;background:#efe3d5;color:#66473b;font-weight:700}
+.lesson-steps li[aria-current=step]{background:var(--game-soft);color:var(--game-dark);font-weight:750}
+.lesson-steps li[aria-current=step]>span{background:var(--game-dark);color:#fff}
+.game-lesson .lesson-stage{display:grid;min-width:0;gap:10px;scroll-margin-top:16px}
+.lesson-stage h4,.lesson-stage p{margin:0}
+.lesson-stage h4{font-size:clamp(16px,4.2vw,20px);line-height:1.25;letter-spacing:0;scroll-margin-top:16px}
+.lesson-stage p.lesson-exercise{font-size:16px;line-height:1.45}
+.lesson-stage .lesson-principle{padding:9px 10px;border-left:3px solid var(--game-dark);border-radius:4px;background:var(--game-soft);color:#423131}
+.lesson-stage .basic-action{min-height:48px;justify-self:start;touch-action:manipulation;cursor:pointer}
+.lesson-under-action{font-size:12px;line-height:1.3;color:#6b5144}
+.lesson-answer{display:grid;gap:6px;min-width:0}
+.lesson-answer>button{width:100%;min-height:48px;line-height:1.35;touch-action:manipulation;cursor:pointer}
+.lesson-answer .basic-feedback{scroll-margin-top:16px}
+.lesson-stage .lesson-theory{font-size:13px;color:#694236}
+.lesson-stage .lesson-theory summary{display:list-item;min-height:44px;line-height:44px;cursor:pointer;text-underline-offset:3px}
+.lesson-stage .lesson-theory p{margin-bottom:4px}
+.lesson-practice-tools{display:flex;flex-wrap:wrap;gap:6px}
+.lesson-practice-tools p{width:100%;color:#60483b}
+.lesson-practice-tools p:empty{display:none}
+.lesson-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 11px;background:#fff9ef;color:#553b32;border:1px solid #c8ae97;border-radius:10px;font:650 13px/1.3 system-ui;text-decoration:none;touch-action:manipulation;cursor:pointer}
+.lesson-secondary:active,.lesson-secondary[data-playing=true]{background:#f1ddc2}
+.lesson-replay{justify-self:start}
+.lesson-summary .game-celebration h4{margin:0}
+.lesson-previous-reward{display:grid;gap:4px;padding:12px;border-radius:12px;background:var(--game-soft);color:var(--game-dark)}
+.lesson-route{max-width:760px;margin-top:24px;scroll-margin-top:16px}
+.lesson-route h3{font:400 27px/1.15 Georgia,serif;color:var(--ink);margin:0 0 6px}
+.lesson-route>p{font-size:14px;margin:0 0 9px}
+@media(max-width:700px){
+  .vocal-basics{margin-top:12px}
+  .lesson-steps li{gap:3px}
+  .game-lesson .lesson-stage>.basic-action,.lesson-replay{width:100%}
+}
+@media(max-width:350px){.lesson-steps li{font-size:11px}.game-lesson .game-heading{padding:7px 10px}.game-heading .basic-icon{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){
+  .lesson-stage .basic-action,.lesson-answer>button{animation:none!important;transition:none!important}
+  .lesson-stage .basic-action:active,.lesson-answer>button:active{transform:none!important}
+}
