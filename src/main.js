@@ -5,6 +5,7 @@ import {lessons} from './lessons.js';
 import './style.css';
 import './fox.css';
 import './house-opening.css';
+import './holiday.css';
 import foxSvg from './fox.svg?raw';
 const App=makeApp(React,lessons,import.meta.env.BASE_URL+'ira-portrait.webp',foxSvg.replace(/<style>[\s\S]*?<\/style>/g,''));
 const root=document.getElementById('root');
