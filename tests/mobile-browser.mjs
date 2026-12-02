@@ -61,6 +61,52 @@ try{
       }
     }finally{await browser.close();}
   }
+  const foxBrowser=await chromium.launch({headless:true});
+  try{
+    const page=await foxBrowser.newPage({viewport:{width:360,height:800},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+    try{
+      await page.goto(base+'#basics');
+      const brand=page.locator('.brand-fox');
+      await brand.locator('svg').waitFor({state:'attached'});
+      const hello=await brand.evaluate(el=>el.getAnimations({subtree:true}).map(a=>[a.animationName,a.effect.getTiming().iterations]));
+      assert.ok(hello.some(([name,count])=>name==='fox-blink'&&count===1));
+      const basics=page.locator('#basics');
+      await basics.getByRole('button',{name:'Я попробовал(а)',exact:true}).click();
+      await basics.getByRole('button',{name:'Набрать как можно больше воздуха',exact:true}).click();
+      const feedback=basics.locator('.feedback-fox');
+      assert.equal(await feedback.getAttribute('data-fox-mood'),'encourage');
+      assert.match(await basics.locator('.basic-feedback').textContent(),/Не совсем/);
+      await basics.getByRole('button',{name:'Дышать спокойно, без усилия',exact:true}).click();
+      assert.equal(await feedback.getAttribute('data-fox-mood'),'nod');
+      await basics.getByRole('button',{name:'Завершить урок',exact:true}).click();
+      const celebrate=basics.locator('.lesson-reward-fox');
+      const motion=await celebrate.evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.animationName));
+      assert.ok(motion.includes('fox-sing')&&motion.includes('fox-tail'));
+      await celebrate.screenshot({path:'artifacts/fox-lesson.png',animations:'disabled'});
+      const part=await celebrate.locator('svg').elementHandle();
+      await page.waitForFunction(()=>document.querySelector('.lesson-reward-fox')?.getAnimations({subtree:true}).every(a=>a.playState==='finished'));
+      assert.ok(await part.evaluate(e=>e.isConnected));
+      await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+      assert.equal(await celebrate.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+      assert.ok(await celebrate.locator('.fox-grin').isVisible());
+      assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('voice-by-ira-basics-v1'))),['breath']);
+      await page.locator('.app-bottom-nav a[href="#house"]').click();
+      await page.getByLabel('Предпросмотр всех уроков').check();
+      await page.locator('#house .story-window').first().click();
+      await page.getByRole('button',{name:'Выполнено — зажечь ноту'}).click();
+      const toast=page.locator('.house-fox-toast');
+      await toast.waitFor();
+      assert.match(await toast.innerText(),/Новая нота · день 1/);
+      assert.equal(await page.locator('#house').getByRole('progressbar',{name:'Выполненные задания'}).getAttribute('aria-valuenow'),'1');
+      const a=await toast.boundingBox(), b=await page.locator('.app-tabbar').boundingBox();
+      assert.ok(a&&b&&a.y+a.height<=b.y+1,'fox notification covers bottom navigation');
+      await toast.screenshot({path:'artifacts/fox-house.png'});
+      await toast.waitFor({state:'detached',timeout:5000});
+      assert.equal(await page.locator('#house .story-window.done').count(),1);
+      assert.equal(await page.locator('.reel-dialog').count(),0);
+      console.log('PASS mascot: quiz, reduced motion, stable SVG, house reward and nav');
+    }finally{await page.close();}
+  }finally{await foxBrowser.close();}
   const iphoneBrowser=await webkit.launch({headless:true});
   try{
     for(const device of ['iPhone SE','iPhone 13','iPhone 14 Pro Max']){
