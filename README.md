@@ -14,7 +14,7 @@ GitHub Pages: Settings → Pages → Source → GitHub Actions. Рабочая �
 
 Портрет оформлен с помощью ИИ на основе фотографии.
 
-## Сертификаты (VOCAL-004)
+## Архив: сертификаты (VOCAL-004, отключено в VOCAL-025)
 По умолчанию форма демонстрационная: поля отключены, контакты не собираются. Для запуска подтвердите предложение и условия с преподавателем, настройте политику обработки данных и отдельное согласие на маркетинг. В index.html укажите URL собственного HTTPS API в meta voice-lead-endpoint (и аналогично в docs/index.html, если используется резервное демо). API должен валидировать поля, сохранять согласия, ограничивать повторные запросы и выдавать уникальный код сертификата после успешной записи. POST JSON: phone, email, consent, marketingConsent, offer, source. Ответ при успехе: {"code":"VOICE-UNIQUE-CODE"}. Отправка email настраивается на сервере отдельно. Не храните секреты в клиентском коде. Перед запуском проведите E2E тест доставки заявки и проверьте условия и политику.
 
 ## Социальные ссылки (VOCAL-010)
@@ -64,3 +64,12 @@ Adds independent local likes and native share/clipboard/Telegram fallback for th
 
 ## VOCAL-024 — permanent Advent house navigation
 The Advent music house is a primary December experience, not a generic gift. Add a dedicated House tab to the persistent mobile bottom navigation (six tabs); keep desktop top nav compact. Rename the home shortcut to 'Рождественский музыкальный дом' with '25 окошек · 5 минут в день'. Preserve the hero deep link and all #house/#gift routes, rewards and progress. QA verifies direct one-tap access, active tab, all 25 windows and existing Advent interactions.
+
+## VOCAL-025 — Three primary tabs
+User-approved navigation: Главная / Домик / Учиться. Feed, sharing, booking questionnaire and contacts belong to home; studio and lab belong to learning. Separate house preserved with 25 windows and progress. Existing hashes and deep post/lesson links map to their new parent views. No feature or state deletion. Both desktop and mobile nav contain the three primary destinations. Tests verify panel ownership, links and navigation.
+
+### VOCAL-025 — remove gift certificate
+At the user's request the production React application no longer renders a certificate, contact collection form or demo download. Certificate-specific client logic and configuration meta removed. Legacy #gift and #advent links resolve to the house. Historical standalone docs/index.html is an archived fallback, not the published Vite build; left unchanged. No deletion of Advent notes, decoration rewards, individual booking, learning progress or likes.
+
+## VOCAL-026 — video stories in the home feed
+Added the two user-supplied short Christmas/music clips as independent feed posts: “Ноты, которые оживают” (hands turning sheet music) and “Музыка в свете огней” (open score, treble clef and Christmas lights). H.264/AAC MP4s are optimized for mobile (480×264, 20 fps, about 160 KB each) with lightweight WebP posters. Videos are click-to-play with native controls, playsinline and preload=none; no autoplay. Both reuse existing per-post likes and share links. Existing three swipeable educational posts remain unchanged. QA checks video element properties, static asset delivery, post reactions, share link, mobile layout and no autoplay.
