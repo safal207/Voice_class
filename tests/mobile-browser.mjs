@@ -66,10 +66,12 @@ try{
   try {
     for (const reducedMotion of ['no-preference','reduce']) {
       const page=await loadingBrowser.newPage({viewport:{width:390,height:800},reducedMotion});
-      let releaseScript,releasePortrait;
+      let releaseScript,releaseStyles,releasePortrait;
       const scriptGate=new Promise(resolve=>{releaseScript=resolve;});
       const portraitGate=new Promise(resolve=>{releasePortrait=resolve;});
+      const stylesGate=new Promise(resolve=>{releaseStyles=resolve;});
       await page.route('**/assets/*.js',async route=>{await scriptGate;await route.continue();});
+      await page.route('**/assets/*.css',async route=>{await stylesGate;await route.continue();});
       await page.route('**/voice-by-ira-hero.webp',async route=>{await portraitGate;await route.continue();});
       try {
         await page.goto(base,{waitUntil:'commit'});
@@ -79,6 +81,9 @@ try{
         const expected=reducedMotion==='reduce'?'none':'fox-wait-look';
         assert.equal(await boot.locator('.fox-head').evaluate(el=>getComputedStyle(el).animationName),expected);
         releaseScript();
+        await page.locator('link[data-app-style][media=print]').waitFor({state:'attached'});
+        assert.ok(await boot.isVisible());
+        releaseStyles();
         await boot.waitFor({state:'detached'});
         const portrait=page.locator('.human-photo .portrait-fox-wait');
         await portrait.waitFor();
@@ -90,7 +95,7 @@ try{
         await portrait.waitFor({state:'detached'});
         assert.ok(await page.locator('.human-photo img').evaluate(img=>img.naturalWidth>0));
         console.log('PASS waiting companion',reducedMotion);
-      } finally { releaseScript(); releasePortrait(); await page.close(); }
+      } finally { releaseScript(); releaseStyles(); releasePortrait(); await page.close(); }
     }
     const errorPage=await loadingBrowser.newPage();
     try {
