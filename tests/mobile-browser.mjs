@@ -61,6 +61,51 @@ try{
       }
     }finally{await browser.close();}
   }
+  // Hold real network resources, not fake component state, to test the transitions.
+  const loadingBrowser=await chromium.launch({headless:true});
+  try {
+    for (const reducedMotion of ['no-preference','reduce']) {
+      const page=await loadingBrowser.newPage({viewport:{width:390,height:800},reducedMotion});
+      let releaseScript,releaseStyles,releasePortrait;
+      const scriptGate=new Promise(resolve=>{releaseScript=resolve;});
+      const portraitGate=new Promise(resolve=>{releasePortrait=resolve;});
+      const stylesGate=new Promise(resolve=>{releaseStyles=resolve;});
+      await page.route('**/assets/*.js',async route=>{await scriptGate;await route.continue();});
+      await page.route('**/assets/*.css',async route=>{await stylesGate;await route.continue();});
+      await page.route('**/voice-by-ira-hero.webp',async route=>{await portraitGate;await route.continue();});
+      try {
+        await page.goto(base,{waitUntil:'commit'});
+        const boot=page.locator('#voice-boot');
+        await boot.locator('svg').waitFor();
+        assert.match(await boot.getByRole('status').textContent(),/я рядом/);
+        const expected=reducedMotion==='reduce'?'none':'fox-wait-look';
+        assert.equal(await boot.locator('.fox-head').evaluate(el=>getComputedStyle(el).animationName),expected);
+        releaseScript();
+        await page.locator('link[data-app-style][media=print]').waitFor({state:'attached'});
+        assert.ok(await boot.isVisible());
+        releaseStyles();
+        await boot.waitFor({state:'detached'});
+        const portrait=page.locator('.human-photo .portrait-fox-wait');
+        await portrait.waitFor();
+        assert.equal(await portrait.locator('.fox-head').evaluate(el=>getComputedStyle(el).animationName),expected);
+        await page.locator('.app-bottom-nav a[href="#basics"]').click();
+        await page.locator('#basics').waitFor({state:'visible'});
+        await page.locator('.app-bottom-nav a[href="#top"]').click();
+        releasePortrait();
+        await portrait.waitFor({state:'detached'});
+        assert.ok(await page.locator('.human-photo img').evaluate(img=>img.naturalWidth>0));
+        console.log('PASS waiting companion',reducedMotion);
+      } finally { releaseScript(); releaseStyles(); releasePortrait(); await page.close(); }
+    }
+    const errorPage=await loadingBrowser.newPage();
+    try {
+      await errorPage.route('**/ira-gallery/*.webp',route=>route.abort());
+      await errorPage.goto(base);
+      const fallback=errorPage.locator('.human-photo .portrait-fox-failed');
+      await fallback.waitFor();
+      assert.equal(await fallback.locator('.fox-head').evaluate(el=>getComputedStyle(el).animationName),'none');
+    } finally { await errorPage.close(); }
+  } finally { await loadingBrowser.close(); }
   const foxBrowser=await chromium.launch({headless:true});
   try{
     const page=await foxBrowser.newPage({viewport:{width:360,height:800},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
