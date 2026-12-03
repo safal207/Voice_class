@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdir} from 'node:fs/promises';
 import {assertHouseWindowExperience} from './house-browser.mjs';
+import {assertLoadingRecovery} from './loading-recovery.mjs';
 async function assertStory(page,hero,label){
   const scene=await hero.evaluate(el=>{
     const img=el.querySelector('img'),media=el.querySelector('.human-photo'),heading=el.querySelector('h1'),cta=el.querySelector('.human-primary'),sticky=document.querySelector('.mobile-booking'),nav=document.querySelector('.nav');
@@ -67,6 +68,7 @@ try{
   // Hold real network resources, not fake component state, to test the transitions.
   const loadingBrowser=await chromium.launch({headless:true});
   try {
+    await assertLoadingRecovery(loadingBrowser,base,{screenshot:true});
     for (const reducedMotion of ['no-preference','reduce']) {
       const page=await loadingBrowser.newPage({viewport:{width:390,height:800},reducedMotion});
       let releaseScript,releaseStyles,releasePortrait;

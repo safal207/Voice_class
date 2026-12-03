@@ -164,23 +164,23 @@
 @media (prefers-reduced-motion:no-preference) {
   [data-fox-mood="waiting"] .fox-body {
     transform-origin:82px 137px;
-    animation:fox-wait-breathe 3.6s ease-in-out infinite;
+    animation:fox-wait-breathe 3.6s ease-in-out 2;
   }
   [data-fox-mood="waiting"] .fox-head {
     transform-origin:83px 92px;
-    animation:fox-wait-look 3.6s ease-in-out infinite;
+    animation:fox-wait-look 3.6s ease-in-out 2;
   }
   [data-fox-mood="waiting"] .fox-eyes {
     transform-origin:86px 61px;
-    animation:fox-wait-blink 3.6s ease-in-out infinite;
+    animation:fox-wait-blink 3.6s ease-in-out 2;
   }
   [data-fox-mood="waiting"] .fox-ear-right {
     transform-origin:109px 43px;
-    animation:fox-wait-ear 3.6s ease-in-out infinite;
+    animation:fox-wait-ear 3.6s ease-in-out 2;
   }
   [data-fox-mood="waiting"] .fox-tail {
     transform-origin:61px 125px;
-    animation:fox-wait-tail 3.6s ease-in-out infinite;
+    animation:fox-wait-tail 3.6s ease-in-out 2;
   }
   @keyframes fox-wait-breathe { 0%,100% { transform:none; } 42% { transform:scale(1.02,1.04); } 75% { transform:scale(1.01,1.015); } }
   @keyframes fox-wait-look { 0%,100% { transform:none; } 18%,26% { transform:rotate(-7deg); } 60%,72% { transform:rotate(5deg); } }
