@@ -6,7 +6,10 @@ body:has(#voice-boot){margin:0;background:#f8f2e7}
 #voice-boot .fox-happy-eyes,#voice-boot .fox-grin{display:none}
 #voice-boot strong{font:400 clamp(38px,11vw,56px)/1.1 Georgia,serif}
 #voice-boot p{margin:0;color:#695a50}
-#voice-boot .boot-retry{visibility:hidden;color:inherit;text-underline-offset:.2em;animation:voice-retry 0s 12s forwards}
+#voice-boot .boot-retry{visibility:hidden;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:999px;color:inherit;text-decoration:none;font-size:14px;font-weight:650;animation:voice-retry 0s 8s forwards}
+#voice-boot[data-recovery] .boot-retry{visibility:visible;animation:none}
+#voice-boot[data-recovery] .boot-crest *{animation:none}
+#voice-boot .boot-retry:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 @keyframes voice-retry{to{visibility:visible}}
-@media(prefers-color-scheme:dark){body:has(#voice-boot),#voice-boot{background:#102b22}#voice-boot strong,#voice-boot a{color:#f4d6a5}#voice-boot p{color:#e1c4ae}}
-</style></head><body><div id="root"><div id="voice-boot"><div class="boot-crest" data-fox-mood="waiting" aria-hidden="true"><!-- voice-boot-fox --></div><strong>voice by ira</strong><p role="status">Привет, я рядом. Готовлю нашу музыкальную комнату…</p><a class="boot-retry" href="">Если загрузка затянулась, обновить страницу</a><noscript>Чтобы открыть сайт, включи JavaScript.</noscript></div></div><script type="module" src="/src/main.js"></script></body></html>
+@media(prefers-color-scheme:dark){body:has(#voice-boot),#voice-boot{background:#102b22}#voice-boot{color:#f4d6a5}#voice-boot p{color:#e1c4ae}}
+</style></head><body><div id="root"><div id="voice-boot"><div class="boot-crest" data-fox-mood="waiting" aria-hidden="true"><!-- voice-boot-fox --></div><strong>voice by ira</strong><p role="status">Привет, я рядом. Готовлю нашу музыкальную комнату…</p><a class="boot-retry" href="" onclick="location.reload();return false">Обновить страницу</a><noscript>Чтобы открыть сайт, включи JavaScript.</noscript></div></div><script type="module" src="/src/main.js"></script></body></html>

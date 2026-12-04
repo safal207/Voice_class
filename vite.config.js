@@ -22,7 +22,7 @@ export default defineConfig({base:'./',plugins:[{
     order:'post',
     handler(html){
       return html.replace(/<link rel="stylesheet" crossorigin href="([^"]+\.css)">/g,
-        `<link rel="stylesheet" crossorigin href="$1" media="print" data-app-style onload="this.media='all'">`);
+        `<link rel="stylesheet" crossorigin href="$1" media="print" data-app-style onload="this.media='all'" onerror="this.setAttribute('data-app-style-error','')">`);
     }
   }
 }]});
