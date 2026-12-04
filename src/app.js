@@ -49,6 +49,7 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
   const feedStorage='voice-by-ira-feed-v1';
   const loadFeedLikes=()=>{try{const value=JSON.parse(localStorage.getItem(feedStorage)||'{}');return Object.fromEntries(feedPosts.map(p=>[p.id,value?.[p.id]===true]));}catch{return {};}};
   const chapters=[{title:'Первые звуки',start:0,end:6,symbol:'✧',theme:'breath'},{title:'Комната голоса',start:6,end:13,symbol:'♫',theme:'voice'},{title:'Музыкальная гостиная',start:13,end:20,symbol:'♥',theme:'emotion'},{title:'Чердак мечты',start:20,end:25,symbol:'★',theme:'dream'}];
+  const adventEnd=+new Date(2026,11,25);
   const ornaments=['Золотая гирлянда','Звезда на крыше','Рождественский венок','Праздничные фонари','Финальное сияние'];
   const contact={name:'Ирина Сафонова',telegram:'https://t.me/Sunrise1604',handle:'@Sunrise1604',phone:'+7 (985) 969-11-50',tel:'tel:+79859691150'};
   const load=(demo)=>{try {const a=JSON.parse(localStorage.getItem('ira-vocal-react-'+(demo?'demo':'live'))||'[]');return Array.isArray(a)?[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<25))]:[]}catch{return []}};
@@ -70,12 +71,24 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       this.close();
       clearTimeout(this.houseFoxTimeout);
       this.houseFoxTimeout=setTimeout(()=>this.setState({houseFoxReward:null}),2600);}
+    syncClock(){
+      const {appView,now,practiceEnd}=this.state;
+      // The seasonal countdown and an active practice are the only second-by-second UI.
+      const ticks=!document.hidden&&((appView==='seasonal'&&now<adventEnd)||practiceEnd>now);
+      if(ticks&&this.clock==null)this.clock=setInterval(()=>this.setState({now:Date.now()}),1000);
+      if(!ticks&&this.clock!=null){clearInterval(this.clock);this.clock=null;}
+    }
     componentDidMount(){
-      this.clock=setInterval(()=>this.setState({now:Date.now()}),1000);
+      this.onClockVisibility=()=>{
+        if(!document.hidden&&(this.state.appView==='seasonal'||this.state.practiceEnd)){
+          this.setState({now:Date.now()},()=>this.syncClock());
+        }else this.syncClock();
+      };
+      document.addEventListener('visibilitychange',this.onClockVisibility);
       this.onAppHash=()=>{
         const hash=window.location.hash,view=pageForHash(hash),lessonIndex=basics.findIndex(l=>hash==='#basics-'+l.id);
         const locked=lessonIndex>=0&&!this.basicUnlocked(lessonIndex);
-        this.setState({appView:view,basicsLinkNotice:locked?'Урок «'+basics[lessonIndex].title+'» откроется после предыдущих. Пока можно пройти доступный урок.':'',...(view!=='seasonal'?{houseFoxReward:null}:{}),...(view!=='learn'?{basicsCelebrate:''}:{})},()=>{
+        this.setState({appView:view,basicsLinkNotice:locked?'Урок «'+basics[lessonIndex].title+'» откроется после предыдущих. Пока можно пройти доступный урок.':'',...(view==='seasonal'?{now:Date.now()}:{houseFoxReward:null}),...(view!=='learn'?{basicsCelebrate:''}:{})},()=>{
           if(lessonIndex>=0&&!locked){
             this.selectBasic(lessonIndex,{focus:true});
             return;
@@ -88,11 +101,16 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       };
       window.addEventListener('hashchange',this.onAppHash);
       if(window.location.hash)this.onAppHash();
+      this.syncClock();
     }
-    componentWillUnmount(){if(this.onAppHash)window.removeEventListener('hashchange',this.onAppHash);clearInterval(this.clock);clearTimeout(this.noteTimeout);clearTimeout(this.houseFoxTimeout);if(this.audio)this.audio.close().catch(()=>{});}
-    countdown(){const now=this.state.now;const first=+new Date(2026,11,1),last=+new Date(2026,11,25);let target=first,label='До первого окна';if(now>=first&&now<last){const t=new Date(now);t.setHours(24,0,0,0);target=+t;label='До следующего окна';}else if(now>=last)return null;const n=Math.max(0,Math.ceil((target-now)/1000));return {label,parts:[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60]};}
-    practiceLeft(){return Math.max(0,this.state.practiceEnd?Math.ceil((this.state.practiceEnd-this.state.now)/1000):this.state.practiceRemaining);}
-    togglePractice(){const n=this.practiceLeft();if(this.state.practiceEnd&&n>0)this.setState({practiceEnd:0,practiceRemaining:n});else this.setState({practiceEnd:Date.now()+(n||300)*1000,now:Date.now(),practiceRemaining:n||300});}
+    componentDidUpdate(_props,prev){
+      const {appView,now,practiceEnd}=this.state;
+      if(prev.appView!==appView||prev.now!==now||prev.practiceEnd!==practiceEnd)this.syncClock();
+    }
+    componentWillUnmount(){if(this.onAppHash)window.removeEventListener('hashchange',this.onAppHash);if(this.onClockVisibility)document.removeEventListener('visibilitychange',this.onClockVisibility);clearInterval(this.clock);clearTimeout(this.noteTimeout);clearTimeout(this.houseFoxTimeout);if(this.audio)this.audio.close().catch(()=>{});}
+    countdown(){const now=this.state.now;const first=+new Date(2026,11,1);let target=first,label='До первого окна';if(now>=first&&now<adventEnd){const t=new Date(now);t.setHours(24,0,0,0);target=+t;label='До следующего окна';}else if(now>=adventEnd)return null;const n=Math.max(0,Math.ceil((target-now)/1000));return {label,parts:[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60]};}
+    practiceLeft(now=this.state.now){return Math.max(0,this.state.practiceEnd?Math.ceil((this.state.practiceEnd-now)/1000):this.state.practiceRemaining);}
+    togglePractice(){const now=Date.now(),n=this.practiceLeft(now);if(this.state.practiceEnd&&n>0)this.setState({practiceEnd:0,practiceRemaining:n,now});else this.setState({practiceEnd:now+(n||300)*1000,now,practiceRemaining:n||300});}
     contactLinks(){return h('div',{className:'contact-links'},h('a',{className:'cta contact-primary',href:contact.telegram,target:'_blank',rel:'noopener noreferrer'},'Написать в Telegram ↗'),h('a',{className:'contact-phone',href:contact.tel},'Позвонить: '+contact.phone));}
     playNote(i){const notes=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];if(!Number.isInteger(i)||i<0||i>=notes.length)return;this.setState({labNote:i,labError:''});clearTimeout(this.noteTimeout);this.noteTimeout=setTimeout(()=>this.setState({labNote:null}),350);try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('audio');const ctx=this.audio||(this.audio=new Audio());ctx.resume().then(()=>{const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=notes[i];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.085,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.56);}).catch(()=>this.setState({labError:'Звук недоступен. Проверь настройки устройства.'}));}catch{this.setState({labError:'Звук недоступен в этом браузере.'});}}
     tapRhythm(t=Date.now()){this.setState(s=>({beatTaps:[...s.beatTaps.slice(-5),t]}));}
@@ -432,7 +450,7 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
     render(){
       const {demo,done,sound}=this.state;
       const next=lessons.findIndex((_,i)=>this.unlocked(i)&&!done.includes(i));
-      const date=new Date(this.state.now);const today=date<new Date(2026,11,1)?0:date>=new Date(2026,11,25)?24:date.getDate()-1;
+      const date=new Date(this.state.now);const today=date<new Date(2026,11,1)?0:date>=adventEnd?24:date.getDate()-1;
       const pad=n=>String(n).padStart(2,'0');
       return h('div',{className:'site '+(this.state.appView==='home'?'app-home':'app-inner')},
         h('header',{className:'nav'},h('a',{className:'brand',href:'#top'},mascot('brand-fox','hello'),h('span',{className:'brand-wordmark'},'voice',h('i',null,' by ira'))),this.appNavigation(),h('button',{className:'sound-toggle','aria-pressed':sound,onClick:()=>this.setState(s=>({sound:!s.sound}))},sound?'♫ Звук вкл.':'♪ Звук выкл.')),

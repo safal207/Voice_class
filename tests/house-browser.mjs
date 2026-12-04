@@ -105,4 +105,71 @@ export async function assertHouseWindowExperience(browser, base, { screenshot = 
       console.log('PASS House shutters, availability, immediate practice, persistence and muted-by-default', label);
     } finally { await page.close(); }
   }
+  await assertVisibleClock(browser,base);
+}
+
+export async function assertVisibleClock(browser,base){
+  const page=await browser.newPage({viewport:{width:320,height:640},isMobile:true,hasTouch:true,timezoneId:'UTC',reducedMotion:'reduce'});
+  const navigate=hash=>page.locator('.app-bottom-nav a[href="'+hash+'"]').tap();
+  const advance=async ms=>{
+    await page.clock.fastForward(ms);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  };
+  const setHidden=hidden=>page.evaluate(hidden=>{
+    Object.defineProperty(document,'hidden',{value:hidden,configurable:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  },hidden);
+  try{
+    await page.clock.install({time:new Date('2026-12-01T12:00:00Z')});
+    await page.goto(base);
+    await page.locator('.human-hero').waitFor();
+    const countdown=page.locator('#house .advent-clock strong');
+    const initial=await countdown.textContent();
+    await advance(3100);
+    assert.equal(await countdown.textContent(),initial,'Home must not tick the hidden House clock');
+    await navigate('#basics');
+    await page.locator('#basics').waitFor();
+    await advance(3100);
+    assert.equal(await countdown.textContent(),initial,'Learning must not tick the hidden House clock');
+
+    await page.clock.setSystemTime(new Date('2026-12-02T18:00:00Z'));
+    await navigate('#house');
+    await countdown.waitFor();
+    assert.equal(await page.locator('#house .story-window.locked').count(),23,'House uses the current day when opened');
+    assert.match(await countdown.textContent(),/^00 : 0[56] : /,'House refreshes a stale countdown on entry');
+    const active=await countdown.textContent();
+    await advance(3100);
+    assert.notEqual(await countdown.textContent(),active,'Visible House countdown must tick');
+
+    await page.locator('#house .story-window').first().tap();
+    const dialog=page.getByRole('dialog');
+    const timer=dialog.locator('.practice strong');
+    await dialog.getByRole('button',{name:'Старт',exact:true}).tap();
+    const visibleValue=await timer.textContent();
+    await setHidden(true);
+    const hiddenCountdown=await countdown.textContent();
+    await advance(12000);
+    assert.equal(await timer.textContent(),visibleValue,'A background tab must not render practice ticks');
+    assert.equal(await countdown.textContent(),hiddenCountdown,'A background tab must not render Advent ticks');
+    await setHidden(false);
+    await page.waitForFunction(()=>document.querySelector('.practice strong').textContent!=='05:00');
+    assert.match(await timer.textContent(),/^04:[34]\d$/,'Practice catches up using real elapsed time when visible again');
+    await dialog.getByRole('button',{name:'Пауза',exact:true}).tap();
+    const pausedValue=await timer.textContent();
+    await advance(5100);
+    assert.equal(await timer.textContent(),pausedValue,'Pausing does not consume practice time');
+    await dialog.getByRole('button',{name:'Старт',exact:true}).tap();
+    await advance(300000);
+    assert.equal(await timer.textContent(),'00:00');
+    await dialog.getByRole('button',{name:'Начать снова',exact:true}).tap();
+    assert.equal(await timer.textContent(),'05:00');
+    await dialog.getByRole('button',{name:'Закрыть',exact:true}).tap();
+
+    await navigate('#top');
+    await page.locator('.human-hero').waitFor();
+    const leftHouse=await countdown.textContent();
+    await advance(3100);
+    assert.equal(await countdown.textContent(),leftHouse,'Leaving the House stops its hidden timer');
+    console.log('PASS clock sleeps on Home, Learning and background tabs, and catches up in House and practice');
+  }finally{await page.close();}
 }
