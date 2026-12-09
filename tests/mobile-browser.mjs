@@ -37,7 +37,7 @@ try{
         assert.equal(await portraits.count(),2);
         for(const img of await portraits.all()){
           await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el=>el.decode());
+          await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,await img.elementHandle());
           assert.ok(await img.evaluate(el=>el.naturalWidth===900 && el.naturalHeight===Number(el.getAttribute('height'))));
         }
         assert.doesNotMatch(await page.locator('body').textContent(),/Ирина Сафонова|Открой свой голос/i);
@@ -59,7 +59,7 @@ try{
         await post.getByRole('button',{name:'Нравится: 4 повода начать петь'}).click();
         assert.equal(await post.locator('.feed-reactions button').first().innerText(),'2');
         await page.waitForFunction(()=>Number(document.querySelector('#post-voice-dream .feed-stat-views').textContent)>=1);
-        await post.locator('.feed-teacher-photo').evaluate(img=>img.decode());
+        await page.waitForFunction(img=>img.complete&&img.naturalWidth>0,await post.locator('.feed-teacher-photo').elementHandle());
         await page.evaluate(()=>{
           Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.sharedStory=data.url;}});
         });
