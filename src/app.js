@@ -51,9 +51,9 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
   const feedCountsKey='voice-class-story-counts-v1';
   const emptyCounts={views:0,likes:0,shares:0};
   const loadFeedCounts=()=>{try{
-    const saved=JSON.parse(localStorage.getItem(feedCountsKey)||'{}');
+    const saved=JSON.parse(localStorage.getItem(feedCountsKey)||'{}'),legacy=loadFeedLikes();
     return Object.fromEntries([...feedPosts.map(p=>p.id),'teacher'].map(id=>[id,Object.fromEntries(Object.keys(emptyCounts).map(key=>{
-      const value=saved?.[id]?.[key];return [key,Number.isSafeInteger(value)&&value>=0?value:0];
+      const value=saved?.[id]?.[key];return [key,Number.isSafeInteger(value)&&value>=0?value:key==='likes'&&legacy[id]?1:0];
     }))]));
   }catch{return {};}};
   const chapters=[{title:'Первые звуки',start:0,end:6,symbol:'✧',theme:'breath'},{title:'Комната голоса',start:6,end:13,symbol:'♫',theme:'voice'},{title:'Музыкальная гостиная',start:13,end:20,symbol:'♥',theme:'emotion'},{title:'Чердак мечты',start:20,end:25,symbol:'★',theme:'dream'}];
@@ -404,7 +404,7 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
             h('div',{className:'feed-author'},h('img',{src:'./ira-gallery/voice-by-ira-hero.webp',alt:'',width:44,height:44,loading:'lazy'}),h('div',null,h('strong',null,'Петь — это легко!'),h('small',null,'Музыкальные заметки')),h('span',{className:'feed-tag'},post.tag)),
             media,
             h('div',{className:'feed-pagination'},h('button',{type:'button',className:'feed-arrow',disabled:index===0,'aria-label':'Предыдущая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index-1)},'‹'),h('div',{className:'feed-dots'},post.slides.map((_,i)=>h('button',{type:'button',key:i,className:'feed-dot','aria-label':'Карточка '+(i+1)+': '+post.title,'aria-current':i===index?'true':undefined,onClick:()=>this.feedGo(post.id,i)},h('span',null)))),h('button',{type:'button',className:'feed-arrow',disabled:index===post.slides.length-1,'aria-label':'Следующая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index+1)},'›')),
-            h('div',{className:'feed-meta'},h('h3',null,post.title),h('div',{className:'feed-reactions'},h('button',{type:'button','aria-pressed':liked,'aria-label':'Нравится: '+post.title,onClick:()=>this.toggleFeedLike(post.id)},this.feedIcon('heart',liked),h('span',{className:'feed-stat-count'},this.feedCount(post.id,'likes')||(liked?1:0))),
+            h('div',{className:'feed-meta'},h('h3',null,post.title),h('div',{className:'feed-reactions'},h('button',{type:'button','aria-pressed':liked,'aria-label':'Нравится: '+post.title,onClick:()=>this.toggleFeedLike(post.id)},this.feedIcon('heart',liked),h('span',{className:'feed-stat-count'},this.feedCount(post.id,'likes'))),
               h('button',{type:'button','aria-label':'Поделиться текущей карточкой: '+post.title,onClick:()=>this.shareFeed(post,index)},this.feedIcon('share'),h('span',{className:'feed-stat-count'},this.feedCount(post.id,'shares'))),
               h('span',{className:'feed-stat-views','aria-label':'Твои просмотры: '+this.feedCount(post.id,'views')},this.feedIcon('eye'),h('span',{className:'feed-stat-count'},this.feedCount(post.id,'views'))),
               h('a',{href:'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(post.slides[index][0]),target:'_blank',rel:'noopener noreferrer',onClick:()=>this.bumpFeed(post.id,'shares')},'Telegram')),h('p',{className:'feed-status',role:'status'},this.state.feedStatus[post.id]||''),this.state.feedStatus[post.id]?.startsWith('Скопируй')&&h('input',{className:'feed-link',readOnly:true,value:url,'aria-label':'Ссылка на публикацию'})));
