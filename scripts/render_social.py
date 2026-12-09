@@ -36,9 +36,9 @@ def card(source, output, advent=False):
         if x < 570 and d.textlength(text, font=f) > 500:
             raise ValueError(f'Text exceeds safe area: {text}')
         d.text((x,y), text, font=f, fill=color, anchor='lt')
-    label(64, 69, 'ИРИНА САФОНОВА', 23, 'DejaVuSans-Bold', GOLD)
+    label(64, 69, 'ПЕДАГОГ ПО ВОКАЛУ', 23, 'DejaVuSans-Bold', GOLD)
     d.line((64, 110, 178, 110), fill=GOLD, width=2)
-    lines = ('Музыкальный', 'адвент') if advent else ('Открой', 'свой голос')
+    lines = ('Музыкальный', 'адвент') if advent else ('Петь —', 'это легко!')
     for y, line in zip((151, 226), lines):
         label(64, y, line, 57 if advent else 68, 'DejaVuSerif-Italic')
     label(64, 332, '25 музыкальных открытий' if advent else 'Индивидуальные занятия вокалом', 22, 'DejaVuSans-Bold')
@@ -46,7 +46,7 @@ def card(source, output, advent=False):
     d.rounded_rectangle((64, 438, 530, 511), radius=12, fill='#ebcc9d', outline=IVORY, width=2)
     cta = 'ОТКРОЙ МУЗЫКАЛЬНЫЙ ДОМ' if advent else 'ЗАПИШИСЬ НА ЗАНЯТИЕ'
     d.text((297, 475), cta, font=font('DejaVuSans-Bold', 21), fill='#502c32', anchor='mm')
-    label(64, 547, 'VOICE BY IRA', 23, 'DejaVuSerif-Bold')
+    label(64, 547, 'ПЕТЬ — ЭТО ЛЕГКО!', 23, 'DejaVuSerif-Bold')
     label(64, 577, 'ТВОЙ ГОЛОС. ТВОЯ ИСТОРИЯ.', 12, color=GOLD)
     output.parent.mkdir(parents=True, exist_ok=True)
     im.save(output, 'JPEG', quality=89, optimize=True, progressive=False)
@@ -60,8 +60,8 @@ def main():
     p.add_argument('--source', type=Path, default=Path('public/ira-gallery'))
     p.add_argument('--output', type=Path, default=Path('dist/social'))
     args = p.parse_args()
-    card(args.source/'photo_2019-11-27_22-17-17.jpg', args.output/'lessons-v1.jpg')
-    card(args.source/'photo_2019-11-20_23-05-51.jpg', args.output/'advent-v1.jpg', advent=True)
+    card(args.source/'photo_2019-11-27_22-17-17.jpg', args.output/'lessons-v2.jpg')
+    card(args.source/'photo_2019-11-20_23-05-51.jpg', args.output/'advent-v2.jpg', advent=True)
 
 if __name__ == '__main__':
     main()

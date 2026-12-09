@@ -358,3 +358,7 @@ section{margin:0 0 64px}.section-heading{display:grid;grid-template-columns:1fr 
     overflow:hidden;clip-path:inset(50%);white-space:nowrap;
   }
 }
+
+/* Teacher photos use their natural aspect ratios and stay off the hero's load path. */
+.teacher-portraits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(8px,2vw,16px);min-width:0}
+.teacher-portraits img{display:block;width:100%;height:auto;border-radius:14px}

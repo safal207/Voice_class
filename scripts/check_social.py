@@ -16,7 +16,7 @@ class Meta(HTMLParser):
             self.values['canonical'] = d.get('href')
 
 base = 'https://safal207.github.io/Voice_class/'
-for page, url, card in [('index.html', base, 'lessons-v1.jpg'), ('advent/index.html', base+'advent/', 'advent-v1.jpg')]:
+for page, url, card in [('index.html', base, 'lessons-v2.jpg'), ('advent/index.html', base+'advent/', 'advent-v2.jpg')]:
     parser = Meta()
     parser.feed((Path('dist')/page).read_text(encoding='utf-8'))
     m = parser.values
