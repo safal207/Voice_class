@@ -1,0 +1,13 @@
+.header-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.language-switch{display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.language-switch button{min-width:31px;min-height:34px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:inherit;font:650 11px/1 system-ui,sans-serif}
+.language-switch button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.site{--language-focus:#7c2d3d}
+.language-switch button:focus-visible{outline:2px solid var(--language-focus);outline-offset:1px}
+@media(max-width:720px){
+  .header-controls{gap:5px}
+  .language-switch button{min-height:38px;min-width:33px}
+  .app-home.site>.nav .language-switch{background:#21121ac4;color:#fff3e0;border-color:#fff3e075}
+  .app-home.site>.nav .language-switch button[aria-pressed=true]{background:#fff3e0;color:#3c1d26}
+  .app-home.site>.nav .language-switch button:focus-visible{outline-color:#fff3e0}
+}

@@ -1,11 +1,13 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {makeApp} from './app.js';
+import {localizeText,readLanguage} from './i18n.js';
 import {lessons} from './lessons.js';
 import './style.css';
 import './fox.css';
 import './house-opening.css';
 import './holiday.css';
+import './language.css';
 import foxSvg from './fox.svg?raw';
 const App=makeApp(React,lessons,import.meta.env.BASE_URL+'ira-portrait.webp',foxSvg.replace(/<style>[\s\S]*?<\/style>/g,''));
 const root=document.getElementById('root');
@@ -16,7 +18,7 @@ function showBootRecovery(state,message){
   const boot=root.querySelector('#voice-boot');
   if(!boot)return;
   boot.dataset.recovery=state;
-  boot.querySelector('[role="status"]').textContent=message;
+  boot.querySelector('[role="status"]').textContent=localizeText(readLanguage(),message);
 }
 function waitForStyle(style){
   return new Promise((resolve,reject)=>{
