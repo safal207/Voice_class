@@ -37,7 +37,7 @@ try{
         assert.equal(await portraits.count(),2);
         for(const img of await portraits.all()){
           await img.scrollIntoViewIfNeeded();
-          await img.evaluate(el=>el.decode());
+          await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,await img.elementHandle());
           assert.ok(await img.evaluate(el=>el.naturalWidth===900 && el.naturalHeight===Number(el.getAttribute('height'))));
         }
         assert.doesNotMatch(await page.locator('body').textContent(),/Ирина Сафонова|Открой свой голос/i);
@@ -56,6 +56,25 @@ try{
         assert.equal(await post.locator('.feed-slide').count(),4);await post.getByRole('button',{name:'Следующая карточка: 4 повода начать петь'}).click();await page.waitForFunction(()=>document.querySelector('#post-voice-dream .feed-counter').textContent==='2/4');assert.equal(await page.locator('#post-voice-breath .feed-counter').textContent(),'1/4');
         await post.getByRole('button',{name:'Карточка 4: 4 повода начать петь',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#post-voice-dream .feed-counter').textContent==='4/4');
         await post.getByRole('button',{name:'Нравится: 4 повода начать петь'}).click();assert.equal(await post.getByRole('button',{name:'Нравится: 4 повода начать петь'}).getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#post-voice-breath').getByRole('button',{name:'Нравится: Три минуты для знакомства с голосом'}).getAttribute('aria-pressed'),'false');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('voice-by-ira-feed-v1'))['voice-dream']),true);
+        await post.getByRole('button',{name:'Нравится: 4 повода начать петь'}).click();
+        assert.equal(await post.locator('.feed-reactions button').first().innerText().then(s=>s.trim()),'2');
+        await page.waitForFunction(()=>Number(document.querySelector('#post-voice-dream .feed-stat-views').textContent)>=1);
+        await page.waitForFunction(img=>img.complete&&img.naturalWidth>0,await post.locator('.feed-teacher-photo').elementHandle());
+        await page.evaluate(()=>{
+          Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.sharedStory=data.url;}});
+        });
+        await post.getByRole('button',{name:'Поделиться текущей карточкой: 4 повода начать петь'}).click();
+        assert.match(await page.evaluate(()=>window.sharedStory),/#post-voice-dream-slide-4$/);
+        assert.equal(await post.locator('.feed-reactions button').nth(1).innerText().then(s=>s.trim()),'1');
+        await page.evaluate(()=>{
+          Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new DOMException('Cancelled','AbortError');}});
+        });
+        await post.getByRole('button',{name:'Поделиться текущей карточкой: 4 повода начать петь'}).click();
+        assert.equal(await post.locator('.feed-reactions button').nth(1).innerText().then(s=>s.trim()),'1');
+        await page.goto(base+'#post-voice-dream-slide-4');await page.reload();
+        await page.waitForFunction(()=>document.querySelector('#post-voice-dream .feed-counter')?.textContent==='4/4');
+        await page.waitForFunction(()=>Number(document.querySelector('#post-voice-dream .feed-stat-views').textContent)>=2);
+        assert.equal(await post.locator('.feed-reactions button').first().innerText().then(s=>s.trim()),'2');
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'feed overflow');
         await post.getByRole('link',{name:'Подобрать занятия →',exact:true}).click();assert.equal(await page.evaluate(()=>location.hash),'#journey');
         await page.locator('.app-bottom-nav a[href="#basics"]').click();await page.locator('#basics').waitFor({state:'visible'});

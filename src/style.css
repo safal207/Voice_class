@@ -362,3 +362,12 @@ section{margin:0 0 64px}.section-heading{display:grid;grid-template-columns:1fr 
 /* Teacher photos use their natural aspect ratios and stay off the hero's load path. */
 .teacher-portraits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(8px,2vw,16px);min-width:0}
 .teacher-portraits img{display:block;width:100%;height:auto;border-radius:14px}
+
+/* Personal story counters and the teacher portrait on the last card. */
+.feed-teacher-photo{display:block;width:clamp(72px,12vw,96px);height:auto;object-fit:contain;border-radius:12px}
+.feed-reactions{gap:4px 8px}
+.feed-reactions button,.feed-reactions .feed-stat-views{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px}
+.feed-reactions svg{width:21px;height:21px;flex-shrink:0}
+.feed-reactions button .feed-stat-count,.feed-reactions .feed-stat-count{font:650 13px/1 system-ui;font-variant-numeric:tabular-nums}
+.feed-stat-views{color:#6b383d}
+.feed-post{scroll-margin-top:12px}

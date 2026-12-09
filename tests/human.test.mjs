@@ -27,8 +27,10 @@ test('feed retains three illustrated stories and local reactions after retiremen
   assert.equal(nodes(h,n=>n.type==='a'&&n.props.className==='feed-cta'&&n.props.href==='#journey').length,3);
   x.toggleFeedLike('voice-dream');assert.equal(x.state.feedLikes['voice-dream'],true);
   assert.ok(!x.state.feedLikes['voice-song']);
-  x.toggleFeedLike('voice-dream');assert.equal(x.state.feedLikes['voice-dream'],false);
-  assert.match(x.feedUrl('voice-dream'),/#post-voice-dream$/);
+  x.toggleFeedLike('voice-dream');assert.equal(x.state.feedLikes['voice-dream'],true);
+  assert.equal(x.feedCount('voice-dream','likes'),2);assert.equal(x.feedCount('voice-song','likes'),0);
+  assert.equal(nodes(h,n=>n.type==='img'&&n.props.className==='feed-teacher-photo'&&n.props.src.endsWith('teacher-portrait.webp')).length,3);
+  assert.match(x.feedUrl('voice-dream',3),/#post-voice-dream-slide-4$/);
 });
 
 test('basics require practice and a correct answer; completion is unique and lessons are independent',()=>{const x=instance();assert.equal(x.renderBasics().props.id,'basics');assert.equal(x.state.basicsDone.length,0);x.answerBasic(1);x.completeBasic();assert.equal(x.state.basicsDone.length,0);x.confirmBasicPractice();x.answerBasic(0);x.completeBasic();assert.equal(x.state.basicsDone.length,0);x.answerBasic(1);x.completeBasic();x.completeBasic();assert.deepEqual(x.state.basicsDone,['breath']);x.selectBasic(1);assert.equal(x.state.basicsPractice,false);assert.equal(x.state.basicsAnswer,null);x.confirmBasicPractice();x.answerBasic(2);x.completeBasic();assert.deepEqual(x.state.basicsDone,['breath','pitch']);});

@@ -48,6 +48,14 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
   const loadTrainerLikes=()=>{try{const value=JSON.parse(localStorage.getItem(trainerStorage)||'{}');return Object.fromEntries(Object.keys(trainerItems).map(id=>[id,value?.[id]===true]));}catch{return {};}};
   const feedStorage='voice-by-ira-feed-v1';
   const loadFeedLikes=()=>{try{const value=JSON.parse(localStorage.getItem(feedStorage)||'{}');return Object.fromEntries(feedPosts.map(p=>[p.id,value?.[p.id]===true]));}catch{return {};}};
+  const feedCountsKey='voice-class-story-counts-v1';
+  const emptyCounts={views:0,likes:0,shares:0};
+  const loadFeedCounts=()=>{try{
+    const saved=JSON.parse(localStorage.getItem(feedCountsKey)||'{}'),legacy=loadFeedLikes();
+    return Object.fromEntries([...feedPosts.map(p=>p.id),'teacher'].map(id=>[id,Object.fromEntries(Object.keys(emptyCounts).map(key=>{
+      const value=saved?.[id]?.[key];return [key,Number.isSafeInteger(value)&&value>=0?value:key==='likes'&&legacy[id]?1:0];
+    }))]));
+  }catch{return {};}};
   const chapters=[{title:'Первые звуки',start:0,end:6,symbol:'✧',theme:'breath'},{title:'Комната голоса',start:6,end:13,symbol:'♫',theme:'voice'},{title:'Музыкальная гостиная',start:13,end:20,symbol:'♥',theme:'emotion'},{title:'Чердак мечты',start:20,end:25,symbol:'★',theme:'dream'}];
   const adventEnd=+new Date(2026,11,25);
   const ornaments=['Золотая гирлянда','Звезда на крыше','Рождественский венок','Праздничные фонари','Финальное сияние'];
@@ -55,7 +63,7 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
   const load=(demo)=>{try {const a=JSON.parse(localStorage.getItem('ira-vocal-react-'+(demo?'demo':'live'))||'[]');return Array.isArray(a)?[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<25))]:[]}catch{return []}};
   const save=(demo,done)=>{try{localStorage.setItem('ira-vocal-react-'+(demo?'demo':'live'),JSON.stringify(done))}catch{}};
   return class App extends React.Component {
-    constructor(props){super(props);const savedBasics=loadBasics();this.state={appView:pageForHash(typeof location==='undefined'?'':location.hash),demo:false,portraitState:'loading',done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,labNote:null,beatTaps:[],goal:'',feeling:'',labError:'',shareStatus:'',houseNotice:'',houseFoxReward:null,feedIndex:{},feedLikes:loadFeedLikes(),feedStatus:{},trainerLikes:loadTrainerLikes(),trainerStatus:{},basicsDone:savedBasics,basicsIndex:Math.max(0,basics.findIndex(l=>!savedBasics.includes(l.id))),basicsPractice:false,basicsAnswer:null,basicsCelebrate:'',basicsReplay:false,basicsTaps:0,basicsLinkNotice:'',journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
+    constructor(props){super(props);const savedBasics=loadBasics();this.state={appView:pageForHash(typeof location==='undefined'?'':location.hash),demo:false,portraitState:'loading',done:load(false),selected:null,sound:false,now:Date.now(),practiceEnd:0,practiceRemaining:300,labNote:null,beatTaps:[],goal:'',feeling:'',labError:'',shareStatus:'',houseNotice:'',houseFoxReward:null,feedIndex:{},feedLikes:loadFeedLikes(),feedCounts:loadFeedCounts(),feedStatus:{},trainerLikes:loadTrainerLikes(),trainerStatus:{},basicsDone:savedBasics,basicsIndex:Math.max(0,basics.findIndex(l=>!savedBasics.includes(l.id))),basicsPractice:false,basicsAnswer:null,basicsCelebrate:'',basicsReplay:false,basicsTaps:0,basicsLinkNotice:'',journeyStep:0,experience:'',obstacle:'',routeStatus:''};this.dialog={current:null};this.setDialog=node=>{this.dialog.current=node};}
     unlocked(i){return this.state.demo||new Date()>=new Date(2026,11,i+1);}
     playChime(){if(!this.state.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ctx=this.audio||(this.audio=new Audio());ctx.resume().then(()=>{[523.25,659.25,783.99].forEach((freq,j)=>{const t=ctx.currentTime+j*.11,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.42);});}).catch(()=>{});}catch{}}
     open(i){
@@ -79,6 +87,18 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       if(!ticks&&this.clock!=null){clearInterval(this.clock);this.clock=null;}
     }
     componentDidMount(){
+      this.feedSeen=new Set();
+      if(typeof IntersectionObserver==='function'){
+        this.feedObserver=new IntersectionObserver(entries=>{
+          for(const entry of entries){
+            if(!entry.isIntersecting||entry.intersectionRatio<.5||document.hidden)continue;
+            const id=entry.target.id.slice('slides-'.length);
+            if(this.feedSeen.has(id))continue;
+            this.feedSeen.add(id);this.feedObserver.unobserve(entry.target);this.bumpFeed(id,'views');
+          }
+        },{threshold:.5});
+        for(const post of feedPosts){const stage=document.getElementById('slides-'+post.id);if(stage)this.feedObserver.observe(stage);}
+      }
       this.onClockVisibility=()=>{
         if(!document.hidden&&(this.state.appView==='seasonal'||this.state.practiceEnd)){
           this.setState({now:Date.now()},()=>this.syncClock());
@@ -94,6 +114,12 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
             return;
           }
           requestAnimationFrame(()=>{
+            const storyLink=hash.match(/^#post-(voice-[a-z]+)-slide-([1-4])$/);
+            if(storyLink&&feedPosts.some(post=>post.id===storyLink[1])){
+              this.feedGo(storyLink[1],Number(storyLink[2])-1,true);
+              document.getElementById('post-'+storyLink[1])?.scrollIntoView({block:'start',behavior:'instant'});
+              return;
+            }
             const target=document.getElementById(locked?'basics':hash==='#gallery'?'lessons':['#gift','#advent'].includes(hash)?'house':['#post-christmas-sheet-music','#post-christmas-music-light'].includes(hash)?'feed':hash.slice(1));
             if(target)target.scrollIntoView({block:'start',behavior:'instant'});else window.scrollTo(0,0);
           });
@@ -107,7 +133,7 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       const {appView,now,practiceEnd}=this.state;
       if(prev.appView!==appView||prev.now!==now||prev.practiceEnd!==practiceEnd)this.syncClock();
     }
-    componentWillUnmount(){if(this.onAppHash)window.removeEventListener('hashchange',this.onAppHash);if(this.onClockVisibility)document.removeEventListener('visibilitychange',this.onClockVisibility);clearInterval(this.clock);clearTimeout(this.noteTimeout);clearTimeout(this.houseFoxTimeout);if(this.audio)this.audio.close().catch(()=>{});}
+    componentWillUnmount(){this.feedObserver?.disconnect();if(this.onAppHash)window.removeEventListener('hashchange',this.onAppHash);if(this.onClockVisibility)document.removeEventListener('visibilitychange',this.onClockVisibility);clearInterval(this.clock);clearTimeout(this.noteTimeout);clearTimeout(this.houseFoxTimeout);if(this.audio)this.audio.close().catch(()=>{});}
     countdown(){const now=this.state.now;const first=+new Date(2026,11,1);let target=first,label='До первого окна';if(now>=first&&now<adventEnd){const t=new Date(now);t.setHours(24,0,0,0);target=+t;label='До следующего окна';}else if(now>=adventEnd)return null;const n=Math.max(0,Math.ceil((target-now)/1000));return {label,parts:[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60]};}
     practiceLeft(now=this.state.now){return Math.max(0,this.state.practiceEnd?Math.ceil((this.state.practiceEnd-now)/1000):this.state.practiceRemaining);}
     togglePractice(){const now=Date.now(),n=this.practiceLeft(now);if(this.state.practiceEnd&&n>0)this.setState({practiceEnd:0,practiceRemaining:n,now});else this.setState({practiceEnd:now+(n||300)*1000,now,practiceRemaining:n||300});}
@@ -175,9 +201,9 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
     renderLab(){const bpm=this.rhythmBpm(this.state.beatTaps);return h('section',{className:'music-lab',id:'lab'},h('div',{className:'eyebrow'},'МУЗЫКАЛЬНАЯ ЛАБОРАТОРИЯ / 02'),h('h2',null,'Почувствуй музыку.'),h('p',null,'Играй, слушай и находи свой ритм. Здесь нет экзамена.'),this.trainerSocial('lab'),h('div',{className:'lab-grid'},h('article',{className:'lab-panel'},h('h3',null,'Восемь нот'),h('p',null,'Нажми клавишу и послушай её звучание. Можно тихо напеть, если комфортно.'),h('div',{className:'piano'},['До','Ре','Ми','Фа','Соль','Ля','Си','До²'].map((n,i)=>h('button',{key:i,className:this.state.labNote===i?'key active':'key',onClick:()=>this.playNote(i),'aria-label':'Нота '+n},n))),h('p',{className:'note'},this.state.labError||'Звук включается только по нажатию клавиши.')),h('article',{className:'lab-panel'},h('h3',null,'Твой ритм'),h('p',null,'Нажимай в удобном равномерном темпе. После трёх нажатий увидишь средний темп.'),h('div',{className:'rhythm-number','aria-live':'polite'},bpm===null?'—':bpm,h('small',null,' BPM')),h('button',{className:'tap-button',onClick:()=>this.tapRhythm()},'Отбить ритм'),h('button',{className:'secondary',onClick:()=>this.setState({beatTaps:[]})},'Сбросить'),h('p',{className:'note'},'Нажатий в расчёте: '+this.state.beatTaps.length+' / 6'))),h('div',{className:'emotion-panel'},mascot('lab-fox'),h('div',null,h('h3',null,'С каким настроением ты сегодня?'),h('p',null,'Выбери настроение для себя. Ответ никуда не отправляется.'),h('div',{className:'goal-options'},['Спокойствие','Радость','Волнение','Вдохновение'].map(n=>h('button',{key:n,'aria-pressed':this.state.feeling===n,onClick:()=>this.setState({feeling:n})},n))),this.state.feeling&&h('p',{role:'status'},'Можно выразить это настроение одной нотой или маленькой мелодией. Без оценок.'))));}
     shareUrl(kind='main'){return kind==='advent'?'https://safal207.github.io/Voice_class/advent/':'https://safal207.github.io/Voice_class/';}
     shareMessage(kind='main'){return kind==='advent'?'Открой музыкальный адвент: 25 маленьких музыкальных открытий, дыхание, голос и эмоции. А если захочешь развивать свой голос — запишись на индивидуальное занятие.':'Петь — это легко! Индивидуальные занятия вокалом: дыхание, опора, эмоции и музыка. Познакомься с преподавателем и запишись на занятие.';}
-    async copyShareLink(kind='main'){const text=this.shareMessage(kind)+'\n'+this.shareUrl(kind);try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);}else{const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw Error('copy');}this.setState({shareStatus:'Приглашение скопировано — осталось отправить его.'});}catch{this.setState({shareStatus:'Не удалось скопировать. Попробуй Telegram или WhatsApp.'});}}
-    async sharePage(kind='main'){const url=this.shareUrl(kind),title=kind==='advent'?'Рождественский музыкальный адвент':'Петь — это легко! Индивидуальные занятия вокалом';const data={title,text:this.shareMessage(kind),url};if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){try{await navigator.share(data);this.setState({shareStatus:'Спасибо, что делишься!'});return;}catch(error){if(error&&error.name==='AbortError')return;}}await this.copyShareLink(kind);}
-    renderShare(){const card=(kind,title,description)=>{const url=this.shareUrl(kind),message=this.shareMessage(kind),telegram='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(message),whatsapp='https://wa.me/?text='+encodeURIComponent(message+'\n'+url);return h('article',{className:'share-card'},h('div',{className:'share-card-copy'},h('h3',null,title),h('p',null,description)),h('div',{className:'share-actions'},h('button',{className:'share-primary',onClick:()=>this.sharePage(kind)},'Поделиться ↗'),h('a',{href:telegram,target:'_blank',rel:'noopener noreferrer'},'Telegram'),h('a',{href:whatsapp,target:'_blank',rel:'noopener noreferrer'},'WhatsApp'),h('button',{className:'share-copy',onClick:()=>this.copyShareLink(kind)},'Скопировать приглашение')))};return h('section',{className:'share-section',id:'share'},h('div',{className:'eyebrow'},'ПОДЕЛИТЬСЯ / ПРИГЛАШЕНИЕ'),h('h2',null,'Музыка звучит лучше вместе.'),h('p',{className:'share-intro'},'Отправь страницу близкому человеку. В предпросмотре ссылки появится фотография преподавателя и приглашение познакомиться с её занятиями.'),h('div',{className:'share-grid'},card('main','Познакомься с преподавателем','Фотография, знакомство с преподавателем и приглашение записаться на индивидуальное занятие.'),card('advent','Пригласи в музыкальный адвент','25 маленьких музыкальных открытий. Открой рождественский дом и попробуй практику.')),h('p',{className:'share-status','aria-live':'polite',role:'status'},this.state.shareStatus||''));}
+    async copyShareLink(kind='main'){const text=this.shareMessage(kind)+'\n'+this.shareUrl(kind);try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);}else{const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw Error('copy');}if(kind==='main')this.bumpFeed('teacher','shares');this.setState({shareStatus:'Приглашение скопировано — осталось отправить его.'});}catch{this.setState({shareStatus:'Не удалось скопировать. Попробуй Telegram или WhatsApp.'});}}
+    async sharePage(kind='main'){const url=this.shareUrl(kind),title=kind==='advent'?'Рождественский музыкальный адвент':'Петь — это легко! Индивидуальные занятия вокалом';const data={title,text:this.shareMessage(kind),url};if(typeof navigator!=='undefined'&&typeof navigator.share==='function'){try{await navigator.share(data);if(kind==='main')this.bumpFeed('teacher','shares');this.setState({shareStatus:'Спасибо, что делишься!'});return;}catch(error){if(error&&error.name==='AbortError')return;}}await this.copyShareLink(kind);}
+    renderShare(){const card=(kind,title,description)=>{const url=this.shareUrl(kind),message=this.shareMessage(kind),telegram='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(message),whatsapp='https://wa.me/?text='+encodeURIComponent(message+'\n'+url);return h('article',{className:'share-card'},h('div',{className:'share-card-copy'},h('h3',null,title),h('p',null,description)),h('div',{className:'share-actions'},h('button',{className:'share-primary',onClick:()=>this.sharePage(kind)},'Поделиться ↗'),h('a',{href:telegram,target:'_blank',rel:'noopener noreferrer',onClick:()=>kind==='main'&&this.bumpFeed('teacher','shares')},'Telegram'),h('a',{href:whatsapp,target:'_blank',rel:'noopener noreferrer',onClick:()=>kind==='main'&&this.bumpFeed('teacher','shares')},'WhatsApp'),h('button',{className:'share-copy',onClick:()=>this.copyShareLink(kind)},'Скопировать приглашение')),kind==='main'&&h('p',{className:'note'},'Твои отправки и копирования: '+this.feedCount('teacher','shares')))};return h('section',{className:'share-section',id:'share'},h('div',{className:'eyebrow'},'ПОДЕЛИТЬСЯ / ПРИГЛАШЕНИЕ'),h('h2',null,'Музыка звучит лучше вместе.'),h('p',{className:'share-intro'},'Отправь страницу близкому человеку. В предпросмотре ссылки появится фотография преподавателя и приглашение познакомиться с её занятиями.'),h('div',{className:'share-grid'},card('main','Познакомься с преподавателем','Фотография, знакомство с преподавателем и приглашение записаться на индивидуальное занятие.'),card('advent','Пригласи в музыкальный адвент','25 маленьких музыкальных открытий. Открой рождественский дом и попробуй практику.')),h('p',{className:'share-status','aria-live':'polite',role:'status'},this.state.shareStatus||''));}
     bookingHref(){
       const route=this.routeResult();
       return contact.telegram+'?text='+encodeURIComponent(route?route.message:'Здравствуйте! Хочу записаться на первое занятие вокалом. Подскажите, пожалуйста, формат, стоимость и удобное время.');
@@ -189,22 +215,36 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
       items.forEach((card,i)=>{if(Math.abs(card.offsetLeft-items[0].offsetLeft-el.scrollLeft)<Math.abs(items[index].offsetLeft-items[0].offsetLeft-el.scrollLeft))index=i;});
       if((this.state.feedIndex[id]||0)!==index)this.setState(s=>({feedIndex:{...s.feedIndex,[id]:index}}));
     }
-    feedGo(id,index){
+    feedGo(id,index,instant=false){
       const el=typeof document==='undefined'?null:document.getElementById('slides-'+id);
       if(!el||!el.children[index])return;
       const left=el.children[index].offsetLeft-el.children[0].offsetLeft;
-      el.scrollTo({left,behavior:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      el.scrollTo({left,behavior:instant||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }
+    feedCount(id,key){return this.state.feedCounts[id]?.[key]||0;}
+    bumpFeed(id,key){
+      this.setState(s=>{
+        const current=s.feedCounts[id]||emptyCounts;
+        return {feedCounts:{...s.feedCounts,[id]:{...current,[key]:Math.min(Number.MAX_SAFE_INTEGER,current[key]+1)}}};
+      },()=>{try{localStorage.setItem(feedCountsKey,JSON.stringify(this.state.feedCounts));}catch{}});
     }
     toggleFeedLike(id){
       if(!feedPosts.some(p=>p.id===id))return;
-      this.setState(s=>({feedLikes:{...s.feedLikes,[id]:!s.feedLikes[id]}}),()=>{try{localStorage.setItem(feedStorage,JSON.stringify(this.state.feedLikes));}catch{}});
+      this.bumpFeed(id,'likes');
+      if(!this.state.feedLikes[id])this.setState(s=>({feedLikes:{...s.feedLikes,[id]:true}}),()=>{try{localStorage.setItem(feedStorage,JSON.stringify(this.state.feedLikes));}catch{}});
     }
-    feedUrl(id){return 'https://safal207.github.io/Voice_class/#post-'+id;}
-    async shareFeed(post){
-      const url=this.feedUrl(post.id),title=post.title;
+    feedUrl(id,index=0){return this.shareUrl()+'#post-'+id+'-slide-'+(index+1);}
+    feedIcon(type,filled=false){
+      const shape=type==='eye'?h('path',{d:'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'}):
+        type==='share'?h('path',{d:'m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2'}):
+        h('path',{d:'M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.7a5.4 5.4 0 0 0 0-7.6Z'});
+      return h('svg',{viewBox:'0 0 24 24',fill:filled?'currentColor':'none',stroke:'currentColor',strokeWidth:1.75,strokeLinejoin:'round',strokeLinecap:'round','aria-hidden':true},shape);
+    }
+    async shareFeed(post,index){
+      const url=this.feedUrl(post.id,index),title=post.slides[index][0];
       const status=text=>this.setState(s=>({feedStatus:{...s.feedStatus,[post.id]:text}}));
-      try{if(typeof navigator.share==='function'){await navigator.share({title,text:title,url});status('');return;}}catch(e){if(e?.name==='AbortError')return;}
-      try{await navigator.clipboard.writeText(title+'\n'+url);status('Ссылка скопирована.');}catch{status('Скопируй ссылку из поля ниже или выбери Telegram.');}
+      try{if(typeof navigator.share==='function'){await navigator.share({title,text:title,url});this.bumpFeed(post.id,'shares');status('');return;}}catch(e){if(e?.name==='AbortError')return;}
+      try{await navigator.clipboard.writeText(url);this.bumpFeed(post.id,'shares');status('Ссылка на эту карточку скопирована.');}catch{status('Скопируй ссылку из поля ниже или выбери Telegram.');}
     }
     basicUnlocked(index,done=this.state.basicsDone){return Number.isInteger(index)&&index>=0&&index<basics.length&&(index===0||done.includes(basics[index].id)||basics.slice(0,index).every(l=>done.includes(l.id)));}
     focusBasic(id){
@@ -356,16 +396,19 @@ export function makeApp(React, lessons, portrait, foxArtwork='') {
         h('h2',{id:'feed-title'},'Маленькие открытия для твоего голоса.'),
         h('p',{className:'feed-intro'},'Листай карточки внутри каждой истории и найди то, что близко тебе.'),
         h('div',{className:'feed-list'},feedPosts.map(post=>{
-          const index=this.state.feedIndex[post.id]||0,liked=!!this.state.feedLikes[post.id],url=this.feedUrl(post.id);
+          const index=this.state.feedIndex[post.id]||0,liked=!!this.state.feedLikes[post.id],url=this.feedUrl(post.id,index);
           const media=h('div',{className:'feed-stage'},
-              h('div',{className:'feed-slides',id:'slides-'+post.id,tabIndex:0,role:'region','aria-label':'Карточки: '+post.title,onScroll:e=>this.feedScroll(post.id,e)},post.slides.map(([title,copy],i)=>h('div',{className:'feed-slide feed-tone-'+post.tone,key:i,'aria-label':'Карточка '+(i+1)+' из '+post.slides.length},h('div',{className:'feed-slide-brand'},'ПЕТЬ — ЭТО ЛЕГКО!'),h('div',{className:'feed-slide-copy'},h('div',{className:'feed-slide-art','aria-hidden':true},this.studioIcon(i===3?'mic':post.id==='voice-breath'?'joy':post.id==='voice-song'?'song':'dream')),h('h3',null,title),h('p',null,copy),i===post.slides.length-1&&h('a',{className:'feed-cta',href:'#journey'},'Подобрать занятия →')),h('div',{className:'feed-slide-footer'},'ТВОЙ ГОЛОС · ТВОЯ ИСТОРИЯ')))),
+              h('div',{className:'feed-slides',id:'slides-'+post.id,tabIndex:0,role:'region','aria-label':'Карточки: '+post.title,onScroll:e=>this.feedScroll(post.id,e)},post.slides.map(([title,copy],i)=>h('div',{className:'feed-slide feed-tone-'+post.tone,key:i,'aria-label':'Карточка '+(i+1)+' из '+post.slides.length},h('div',{className:'feed-slide-brand'},'ПЕТЬ — ЭТО ЛЕГКО!'),h('div',{className:'feed-slide-copy'},i===post.slides.length-1?h('img',{className:'feed-teacher-photo',src:'./ira-gallery/teacher-portrait.webp',alt:'Педагог по вокалу',width:900,height:882,loading:'lazy',decoding:'async'}):h('div',{className:'feed-slide-art','aria-hidden':true},this.studioIcon(post.id==='voice-breath'?'joy':post.id==='voice-song'?'song':'dream')),h('h3',null,title),h('p',null,copy),i===post.slides.length-1&&h('a',{className:'feed-cta',href:'#journey'},'Подобрать занятия →')),h('div',{className:'feed-slide-footer'},'ТВОЙ ГОЛОС · ТВОЯ ИСТОРИЯ')))),
               h('span',{className:'feed-counter','aria-live':'polite'},String(index+1)+'/'+post.slides.length));
           return h('article',{className:'feed-post',id:'post-'+post.id,key:post.id,'aria-label':post.title},
             h('div',{className:'feed-author'},h('img',{src:'./ira-gallery/voice-by-ira-hero.webp',alt:'',width:44,height:44,loading:'lazy'}),h('div',null,h('strong',null,'Петь — это легко!'),h('small',null,'Музыкальные заметки')),h('span',{className:'feed-tag'},post.tag)),
             media,
             h('div',{className:'feed-pagination'},h('button',{type:'button',className:'feed-arrow',disabled:index===0,'aria-label':'Предыдущая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index-1)},'‹'),h('div',{className:'feed-dots'},post.slides.map((_,i)=>h('button',{type:'button',key:i,className:'feed-dot','aria-label':'Карточка '+(i+1)+': '+post.title,'aria-current':i===index?'true':undefined,onClick:()=>this.feedGo(post.id,i)},h('span',null)))),h('button',{type:'button',className:'feed-arrow',disabled:index===post.slides.length-1,'aria-label':'Следующая карточка: '+post.title,onClick:()=>this.feedGo(post.id,index+1)},'›')),
-            h('div',{className:'feed-meta'},h('h3',null,post.title),h('div',{className:'feed-reactions'},h('button',{type:'button','aria-pressed':liked,'aria-label':'Нравится: '+post.title,onClick:()=>this.toggleFeedLike(post.id)},h('span',{'aria-hidden':true},liked?'♥':'♡'),liked?'Нравится':'Лайк'),h('button',{type:'button',onClick:()=>this.shareFeed(post)},'Поделиться ↗'),h('a',{href:'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(post.title),target:'_blank',rel:'noopener noreferrer'},'Telegram')),h('p',{className:'feed-status',role:'status'},this.state.feedStatus[post.id]||''),this.state.feedStatus[post.id]?.startsWith('Скопируй')&&h('input',{className:'feed-link',readOnly:true,value:url,'aria-label':'Ссылка на публикацию'})));
-        })),h('p',{className:'note'},'Лайки сохраняются только на твоём устройстве. Общие счётчики и комментарии пока не подключены.'));
+            h('div',{className:'feed-meta'},h('h3',null,post.title),h('div',{className:'feed-reactions'},h('button',{type:'button','aria-pressed':liked,'aria-label':'Нравится: '+post.title,onClick:()=>this.toggleFeedLike(post.id)},this.feedIcon('heart',liked),h('span',{className:'feed-stat-count'},this.feedCount(post.id,'likes'))),
+              h('button',{type:'button','aria-label':'Поделиться текущей карточкой: '+post.title,onClick:()=>this.shareFeed(post,index)},this.feedIcon('share'),h('span',{className:'feed-stat-count'},this.feedCount(post.id,'shares'))),
+              h('span',{className:'feed-stat-views','aria-label':'Твои просмотры: '+this.feedCount(post.id,'views')},this.feedIcon('eye'),h('span',{className:'feed-stat-count'},this.feedCount(post.id,'views'))),
+              h('a',{href:'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(post.slides[index][0]),target:'_blank',rel:'noopener noreferrer',onClick:()=>this.bumpFeed(post.id,'shares')},'Telegram')),h('p',{className:'feed-status',role:'status'},this.state.feedStatus[post.id]||''),this.state.feedStatus[post.id]?.startsWith('Скопируй')&&h('input',{className:'feed-link',readOnly:true,value:url,'aria-label':'Ссылка на публикацию'})));
+        })),h('p',{className:'note'},'Это твои счётчики в этом браузере: просмотры, нажатия на сердечко, отправки и копирования ссылок.'));
     }
 
     renderFinalBooking(){
