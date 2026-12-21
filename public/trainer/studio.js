@@ -1,4 +1,4 @@
-import {notes,staffY,hz,patterns,intervals,beatPatterns,gradeTaps} from './music.js';
+import {notes,staffY,hz,patterns,intervals,beatPatterns,gradeTaps,phrases} from './music.js';
 
 const $=id=>document.getElementById(id);
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
@@ -8,13 +8,14 @@ const storedLanguage=()=>{try{return localStorage.getItem('voice-class-language-
 let en=(['ru','en'].includes(originLang)?originLang:storedLanguage())==='en';
 const tr=(ru,eng)=>en?eng:ru;
 const choices={notes:['Ноты','Notes'],arpeggio:['Арпеджио','Arpeggios'],ear:['Слух','Ear'],rhythm:['Ритм','Rhythm']};
-const hasMode=value=>Object.hasOwn(choices,value);
+const hasMode=value=>value==='phrase'||Object.hasOwn(choices,value);
 let mode=hasMode(location.hash.slice(1))?location.hash.slice(1):'notes';
 const key='voice-class-trainer-progress-v1';
 const saved=read(key,{});
-const count=Object.fromEntries(Object.keys(choices).map(id=>[id,Number.isSafeInteger(saved?.[id])&&saved[id]>=0?saved[id]:0]));
+const count=Object.fromEntries([...Object.keys(choices),'phrase'].map(id=>[id,Number.isSafeInteger(saved?.[id])&&saved[id]>=0?saved[id]:0]));
 const pick=(length,previous=-1)=>{let value;do{value=Math.floor(Math.random()*length);}while(value===previous&&length>1);return value;};
 let note=pick(notes.length),ear=pick(intervals.length),earRoot=55+pick(10),rhythm=0,tempo=76,root=60,pattern='major',played=false,solved=false;
+let phraseIndex=0,phraseStep=0,phraseMisses=0;
 let context, active=[], timers=[], version=0, tapState=null, installPrompt, installHelp=false, roundBusy=false;
 const sum=()=>Object.values(count).reduce((a,b)=>a+b,0);
 function progress(){$('progress').textContent=tr('Заданий выполнено: ','Exercises completed: ')+sum();}
@@ -56,19 +57,23 @@ async function play(sequence,seconds=.6,onStep,onEnd){
     later(()=>{document.body.dataset.playing='false';onEnd?.();},.075+sequence.length*seconds);
   }catch{if(token===version)status(tr('Не удалось включить звук. Попробуй ещё раз.','Audio could not start. Tap again to retry.'));}
 }
-function staff(index){
+function staff(index,sequence=null){
+  const indexes=sequence??[index];
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   const add=(name,attrs,content)=>{const n=document.createElementNS(ns,name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(content)n.textContent=content;svg.append(n);};
   svg.setAttribute('viewBox','0 0 300 128');svg.setAttribute('class','staff');svg.setAttribute('role','img');
   const locations=tr(['на добавочной линии под станом','под нижней линией','на первой линии','между первой и второй линиями','на второй линии','между второй и третьей линиями','на третьей линии'],['on the ledger line below the staff','in the space below the staff','on the first line','between the first and second lines','on the second line','between the second and third lines','on the third line']);
-  svg.setAttribute('aria-label',tr('Скрипичный ключ, нота ','Treble clef, note ')+locations[index]);
+  svg.setAttribute('aria-label',tr('Скрипичный ключ: ','Treble clef: ')+indexes.map(i=>locations[i]).join(', '));
   [10,30,50,70,90].forEach(y=>add('line',{x1:24,x2:276,y1:y,y2:y,stroke:'currentColor','stroke-width':1.4}));
   // A treble clef drawn as a path so notation is independent of music-font availability.
   add('path',{d:'M50 104 C64 116 72 106 69 92 L57 31 C54 16 58 2 65 6 C77 13 61 39 48 52 C29 72 40 95 59 91 C76 87 76 65 61 64 C52 63 48 71 52 79',fill:'none',stroke:'currentColor','stroke-width':3,'stroke-linecap':'round'});
-  const y=staffY(index);
-  if(index===0)add('line',{x1:149,x2:185,y1:y,y2:y,stroke:'currentColor','stroke-width':2});
-  add('ellipse',{cx:167,cy:y,rx:11,ry:7,transform:'rotate(-19 167 '+y+')',class:'note-head',fill:'currentColor'});
-  add('line',{x1:177,x2:177,y1:y-2,y2:y-35,class:'note-stem',stroke:'currentColor','stroke-width':2});
+  indexes.forEach((value,i)=>{
+    const y=staffY(value),x=sequence?98+i*(167/Math.max(4,indexes.length-1)):167;
+    const cls=sequence?(i<phraseStep?'played':i===phraseStep?'current':'pending'):'current';
+    if(value===0)add('line',{x1:x-18,x2:x+18,y1:y,y2:y,stroke:'currentColor','stroke-width':2});
+    add('ellipse',{cx:x,cy:y,rx:11,ry:7,transform:'rotate(-19 '+x+' '+y+')',class:'note-head '+cls,fill:'currentColor'});
+    add('line',{x1:x+10,x2:x+10,y1:y-2,y2:y-35,class:'note-stem '+cls,stroke:'currentColor','stroke-width':2});
+  });
   return svg;
 }
 function next(){stop();solved=false;played=false;if(mode==='notes')note=pick(notes.length,note);if(mode==='ear'){ear=pick(intervals.length,ear);earRoot=55+pick(10);}render();}
@@ -91,7 +96,38 @@ const heading=(label,help)=>[el('h2',{},label),el('p',{},help)];
 function notesView(){
   return [...heading(tr('Прочитай ноту','Read the note'),tr('Найди ноту на нотном стане. Линии считаются снизу.','Name the note on the treble staff. Count the lines from the bottom.')),
     staff(note),answers(notes.map(n=>n.name[+en]),note,tr('Верно! Это ','Correct! That is ')+pretty(notes[note].midi)+'.'),
-    el('div',{class:'row'},button(tr('Послушать ноту','Hear the note'),()=>play([notes[note].midi])),button(tr('Следующая','Next'),next,{id:'next',class:'primary',disabled:''}))];
+    el('div',{class:'row'},button(tr('Послушать ноту','Hear the note'),()=>play([notes[note].midi])),button(tr('Следующая','Next'),next,{id:'next',class:'primary',disabled:''})),el('a',{class:'phrase-link',href:'#phrase'},tr('Сыграть фразу →','Play a phrase →'))];
+}
+function phraseView(){
+  const sequence=phrases[phraseIndex];
+  const staffBox=el('div',{id:'phrase-staff'},staff(0,sequence));
+  const next=button(tr('Следующая фраза','Next phrase'),()=>{
+    phraseIndex=(phraseIndex+1)%phrases.length;phraseStep=0;phraseMisses=0;stop();render();
+    $('piano-0').focus();
+  },{id:'phrase-next',class:'primary',...(phraseStep===sequence.length?{}:{disabled:''})});
+  const light=(right=false,wrong=-1)=>{
+    staffBox.replaceChildren(staff(0,sequence));
+    $('phrase-step').textContent=tr('Ноты: ','Notes: ')+phraseStep+'/'+sequence.length;
+    notes.forEach((_,i)=>{const key=$('piano-'+i);key.classList.toggle('hint',phraseMisses>=2&&sequence[phraseStep]===i);key.classList.toggle('off-note',wrong===i);});
+    if(right&&phraseStep===sequence.length){
+      complete();next.disabled=false;
+      status(tr('Фраза сыграна. Так держать!','Phrase complete. Nicely played!'));
+    }
+  };
+  const pads=el('div',{class:'phrase-piano',role:'group','aria-label':tr('Белые клавиши','White keys')},...notes.map((n,i)=>button(n.name[+en],()=>{
+    play([n.midi],.43);
+    if(phraseStep===sequence.length)return;
+    if(sequence[phraseStep]!==i){
+      phraseMisses++;light(false,i);
+      status(phraseMisses>=2?tr('Подсвечена нужная клавиша.','The right key is highlighted.'):tr('Посмотри на выделенную ноту и попробуй ещё.','Look at the highlighted note and try again.'));
+      return;
+    }
+    phraseStep++;phraseMisses=0;status('');light(true);
+  },{id:'piano-'+i,...(phraseMisses>=2&&sequence[phraseStep]===i?{class:'hint'}:{})})));
+  return [...heading(tr('Сыграй фразу','Play the phrase'),tr('Нажимай белые клавиши. Следующая нота ждёт правильного ответа.','Tap the white keys. The next note waits for the correct answer.')),
+    staffBox,el('div',{id:'phrase-step',class:'phrase-step','aria-live':'polite'},tr('Ноты: ','Notes: ')+phraseStep+'/'+sequence.length),pads,
+    el('div',{class:'row'},button(tr('Послушать фразу','Hear the phrase'),()=>play(sequence.map(i=>notes[i].midi),.58)),next),
+    el('a',{class:'phrase-link',href:'#notes'},tr('← К одиночным нотам','← Back to single notes'))];
 }
 function earView(){
   const labels=intervals.map(i=>i.name[+en]);
@@ -151,7 +187,7 @@ function rhythmView(){
     el('div',{class:'row'},button(tr('Послушать','Listen'),()=>run(false)),button(tr('Повторить','Try it'),()=>run(true),{class:'primary'}),button(tr('Другой рисунок','New pattern'),()=>{stop();rhythm=(rhythm+1)%beatPatterns.length;render();})),
     button(tr('Тапать здесь','Tap here'),()=>{if(tapState)tapState.taps.push(context.currentTime);},{class:'tap',id:'tap',disabled:''})];
 }
-const views={notes:notesView,arpeggio:arpeggioView,ear:earView,rhythm:rhythmView};
+const views={notes:notesView,phrase:phraseView,arpeggio:arpeggioView,ear:earView,rhythm:rhythmView};
 function render(){
   document.body.dataset.mode=mode;
   document.documentElement.lang=en?'en':'ru';
@@ -167,11 +203,11 @@ function render(){
   $('modes').setAttribute('aria-label',tr('Режим тренировки','Practice mode'));
   const marks={notes:'♫',arpeggio:'⌁',ear:'◉',rhythm:'▥'};
   $('modes').replaceChildren(...Object.entries(choices).map(([id,label])=>{
-    const tab=button(label[+en],()=>{if(mode!==id)location.hash=id;},{'aria-pressed':String(id===mode)});
+    const tab=button(label[+en],()=>{if(mode!==id)location.hash=id;},{'aria-pressed':String(id===mode||(id==='notes'&&mode==='phrase'))});
     tab.prepend(el('span',{class:'mode-mark','aria-hidden':'true'},marks[id]));
     return tab;
   }));
-  const labels={notes:['01 / ЧТЕНИЕ С ЛИСТА','01 / SIGHT READING'],arpeggio:['02 / ГОЛОС','02 / VOICE'],ear:['03 / ТРЕНИРОВКА СЛУХА','03 / EAR TRAINING'],rhythm:['04 / ПУЛЬС','04 / TIMING']};
+  const labels={notes:['01 / ЧТЕНИЕ С ЛИСТА','01 / SIGHT READING'],phrase:['01 / ПРАКТИКА НА КЛАВИШАХ','01 / KEYBOARD PRACTICE'],arpeggio:['02 / ГОЛОС','02 / VOICE'],ear:['03 / ТРЕНИРОВКА СЛУХА','03 / EAR TRAINING'],rhythm:['04 / ПУЛЬС','04 / TIMING']};
   $('exercise').replaceChildren(el('div',{class:'mode-label'},labels[mode][+en]),...views[mode](),el('p',{id:'status',class:'status',role:'status'}));
 
   progress();

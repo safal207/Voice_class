@@ -1,5 +1,5 @@
 const prefix='voice-class-trainer-';
-const cacheName=prefix+'v3';
+const cacheName=prefix+'v4';
 const base=self.registration.scope;
 const urls=['./','./index.html','./studio.css','./studio.js','./music.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(file=>new URL(file,base).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(urls)).then(()=>self.skipWaiting())));

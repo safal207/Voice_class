@@ -19,3 +19,6 @@ export function gradeTaps(taps,expected,tolerance){
   }
   return {hits,extra:remaining.length,pass:hits===expected.length&&remaining.length===0};
 }
+
+// Short original drills: neighbouring steps first, then skips and broken chords.
+export const phrases=[[0,1,2],[2,1,0,1],[0,2,4,2,0],[1,3,5,3,1],[4,2,3,1,0],[0,3,2,5,6]];

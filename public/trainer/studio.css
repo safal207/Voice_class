@@ -69,3 +69,13 @@ select{width:100%;min-width:0}input[type=range]{width:100%;margin:12px 0;accent-
 @media(prefers-reduced-motion:reduce){.snow span,body[data-playing=true] .brand-mark i{animation:none}}
 body[data-mode=notes] .answers{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(min-width:410px){body[data-mode=notes] .answers{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.phrase-link{color:var(--accent);text-underline-offset:3px}
+.phrase-step{margin:8px 0 4px;color:var(--soft);font-size:.82rem;font-weight:650}
+.note-head.played{fill:var(--mint)}.note-stem.played{stroke:var(--mint)}
+.note-head.pending{fill:currentColor;opacity:.57}.note-stem.pending{stroke:currentColor;opacity:.57}
+.phrase-piano{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 0 10px}
+.phrase-piano button{min-width:0;min-height:77px;padding:4px 0 7px;display:grid;align-content:end;background:#fff2e7;border:1px solid #d5bdc8;border-bottom:5px solid #bca3ae;border-radius:4px 4px 9px 9px;color:#261c2a;font-size:clamp(.65rem,2.7vw,.9rem)}
+.phrase-piano button:active{border-bottom-width:2px}
+.phrase-piano .hint{background:var(--mint);border-color:#6fa395}
+.phrase-piano .off-note{background:#ffcbcb;border-color:#bf636d}
+@media(max-width:365px){.phrase-piano{gap:2px}.phrase-piano button{font-size:.64rem}}

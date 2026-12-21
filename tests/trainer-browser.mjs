@@ -66,6 +66,23 @@ try{
   await page.reload();
   await page.getByRole('heading',{name:'Tap the rhythm'}).waitFor();
   assert.match(await page.locator('#progress').textContent(),/4$/);
+  await page.getByRole('button',{name:'Русский',exact:true}).click();
+  await page.getByRole('button',{name:'Ноты',exact:true}).click();
+  await page.getByRole('link',{name:'Сыграть фразу →',exact:true}).click();
+  await page.getByRole('heading',{name:'Сыграй фразу',exact:true}).waitFor();
+  await page.locator('#piano-1').tap();
+  await page.locator('#piano-1').tap();
+  assert.match(await page.locator('#phrase-step').textContent(),/0\/3$/);
+  assert.match(await page.locator('#piano-0').getAttribute('class'),/hint/);
+  for(const key of [0,1,2])await page.locator('#piano-'+key).tap();
+  assert.match(await page.locator('#phrase-step').textContent(),/3\/3$/);
+  assert.match(await page.locator('#status').textContent(),/Фраза сыграна/);
+  assert.match(await page.locator('#progress').textContent(),/5$/);
+  await page.locator('#piano-2').tap();
+  assert.match(await page.locator('#progress').textContent(),/5$/);
+  await page.locator('#phrase-next').tap();
+  assert.match(await page.locator('#phrase-step').textContent(),/0\/4$/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors,[]);
   console.log('PASS Voice Class: mobile entry, four modes, local progress, English, offline reload');
 }finally{await browser?.close();server.kill();}
