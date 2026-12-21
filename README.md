@@ -96,3 +96,5 @@ At the user's request the production React application no longer renders a certi
 Проверки: `node --test tests/trainer.test.mjs`, затем после сборки и установки Chromium для Playwright — `node tests/trainer-browser.mjs`.
 
 Дизайн тренажёра: компактные музыкальные сетки и транспорт сверяли с [Chrome Music Lab / Melody Maker](https://github.com/googlecreativelab/chrome-music-lab/tree/master/melodymaker) и [Ableton Learning Music](https://learningmusic.ableton.com/the-playground.html). Реализация самостоятельная: сетки и нотный стан отрисованы на странице, звуки планируются по часам Web Audio, внешние плагины и ассеты не загружаются.
+
+В «Нотах» доступен режим «Сыграть фразу»: короткие упражнения на экранных белых клавишах, подсветка после двух ошибок, переход только после правильной ноты. Принцип ожидания взят как ориентир из [справки Simply Piano](https://piano-help.hellosimply.com/en/articles/16945914-simply-piano-song-library-menu-navigation); упражнения и интерфейс свои.
