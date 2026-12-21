@@ -371,3 +371,5 @@ section{margin:0 0 64px}.section-heading{display:grid;grid-template-columns:1fr 
 .feed-reactions button .feed-stat-count,.feed-reactions .feed-stat-count{font:650 13px/1 system-ui;font-variant-numeric:tabular-nums}
 .feed-stat-views{color:#6b383d}
 .feed-post{scroll-margin-top:12px}
+
+.practice-studio-topline{display:flex;align-items:center;justify-content:space-between;gap:6px}.practice-studio-entry{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:1px solid #544260;border-radius:12px;background:#21182c;color:#fff4ed;text-decoration:none;font-size:.81rem;font-weight:750}.practice-studio-entry:focus-visible{outline:3px solid #ab725b;outline-offset:3px}@media(max-width:390px){.practice-studio-topline h2{font-size:clamp(23px,7vw,28px)}.practice-studio-entry{font-size:.77rem;padding-inline:8px}}
