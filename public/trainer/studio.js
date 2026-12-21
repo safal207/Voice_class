@@ -44,16 +44,16 @@ function tone(midi,time,duration=.32,click=false){
   o.onended=()=>{active=active.filter(n=>n!==o);o.disconnect();g.disconnect();};
   o.start(time);o.stop(time+duration+.01);
 }
-function stop(){version++;for(const o of active){try{o.stop();}catch{}}active=[];for(const id of timers)clearTimeout(id);timers=[];tapState=null;roundBusy=false;document.querySelectorAll('.active').forEach(n=>n.classList.remove('active'));}
+function stop(){document.body.dataset.playing='false';version++;for(const o of active){try{o.stop();}catch{}}active=[];for(const id of timers)clearTimeout(id);timers=[];tapState=null;roundBusy=false;document.querySelectorAll('.active').forEach(n=>n.classList.remove('active'));}
 function later(fn,seconds){timers.push(setTimeout(fn,Math.max(0,seconds*1000)));}
 async function play(sequence,seconds=.6,onStep,onEnd){
   stop();const token=version;
   try{
     await audio();
     if(token!==version)return;
-    const start=context.currentTime+.075;
+    document.body.dataset.playing='true';const start=context.currentTime+.075;
     sequence.forEach((value,i)=>{tone(value,start+i*seconds,Math.min(.7,seconds*.83));if(onStep)later(()=>onStep(i),.075+i*seconds);});
-    if(onEnd)later(onEnd,.075+sequence.length*seconds);
+    later(()=>{document.body.dataset.playing='false';onEnd?.();},.075+sequence.length*seconds);
   }catch{if(token===version)status(tr('Не удалось включить звук. Попробуй ещё раз.','Audio could not start. Tap again to retry.'));}
 }
 function staff(index){
@@ -67,8 +67,8 @@ function staff(index){
   add('path',{d:'M50 104 C64 116 72 106 69 92 L57 31 C54 16 58 2 65 6 C77 13 61 39 48 52 C29 72 40 95 59 91 C76 87 76 65 61 64 C52 63 48 71 52 79',fill:'none',stroke:'currentColor','stroke-width':3,'stroke-linecap':'round'});
   const y=staffY(index);
   if(index===0)add('line',{x1:149,x2:185,y1:y,y2:y,stroke:'currentColor','stroke-width':2});
-  add('ellipse',{cx:167,cy:y,rx:11,ry:7,transform:'rotate(-19 167 '+y+')',fill:'currentColor'});
-  add('line',{x1:177,x2:177,y1:y-2,y2:y-35,stroke:'currentColor','stroke-width':2});
+  add('ellipse',{cx:167,cy:y,rx:11,ry:7,transform:'rotate(-19 167 '+y+')',class:'note-head',fill:'currentColor'});
+  add('line',{x1:177,x2:177,y1:y-2,y2:y-35,class:'note-stem',stroke:'currentColor','stroke-width':2});
   return svg;
 }
 function next(){stop();solved=false;played=false;if(mode==='notes')note=pick(notes.length,note);if(mode==='ear'){ear=pick(intervals.length,ear);earRoot=55+pick(10);}render();}
@@ -129,7 +129,7 @@ function rhythmView(){
     $('tap').disabled=true;status(tr('Приготовься…','Get ready…'));
     try{
       await audio();if(token!==version)return;
-      const beat=60/tempo,t0=context.currentTime+.08,first=t0+4*beat;
+      document.body.dataset.playing='true';const beat=60/tempo,t0=context.currentTime+.08,first=t0+4*beat;
       for(let i=0;i<4;i++){tone(i===0?94:87,t0+i*beat,.075,true);later(()=>status(tr('Отсчёт: ','Count-in: ')+(i+1)),.08+i*beat);}
       if(interactive)later(()=>{tapState={first,beat,taps:[],expected:beats.map(i=>first+i*beat)};$('tap').disabled=false;status(tr('Тапай только там, где ●','Tap only where you see ●'));$('tap').focus();},.08+3.5*beat);
       for(let i=0;i<4;i++){
@@ -137,7 +137,7 @@ function rhythmView(){
         later(()=>{highlight('beats',i);if(!interactive)status(tr('Слушай рисунок','Listen to the pattern'));},.08+(4+i)*beat);
       }
       later(()=>{
-        highlight('beats',-1);$('tap').disabled=true;roundBusy=false;
+        highlight('beats',-1);$('tap').disabled=true;roundBusy=false;document.body.dataset.playing='false';
         if(!interactive){status(tr('Теперь попробуй повторить.','Now try tapping it.'));return;}
         const result=gradeTaps(tapState.taps,tapState.expected,beat*.28);tapState=null;
         if(result.pass)complete();
@@ -153,19 +153,27 @@ function rhythmView(){
 }
 const views={notes:notesView,arpeggio:arpeggioView,ear:earView,rhythm:rhythmView};
 function render(){
+  document.body.dataset.mode=mode;
   document.documentElement.lang=en?'en':'ru';
   document.title=tr('Музыкальный тренажёр · Voice Class','Music trainer · Voice Class');
   $('back').href='../?lang='+(en?'en':'ru')+'#basics';$('back').textContent=tr('← К урокам','← Back to lessons');
   $('language').textContent=en?'Русский':'English';
   $('title').textContent=tr('Музыкальный тренажёр','Music practice studio');
-  $('intro').textContent=tr('Один маленький навык за раз. Начни с ноты, которую увидишь на стане.','One skill at a time. Start with the note you see on the staff.');
+  $('intro').textContent=tr('Ноты, голос, слух, ритм','Notes, voice, ear, rhythm');
   $('privacy').textContent=tr('Без микрофона и аккаунта. Прогресс сохраняется в этом браузере.','No microphone or account. Progress stays in this browser.');
   $('install').textContent=tr('На главный экран','Add to Home Screen');
   $('install').hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   $('install-help').textContent=installHelp?tr('На iPhone: Safari → Поделиться → На экран «Домой». На Android: меню Chrome → Установить приложение или Добавить на главный экран.','On iPhone: Safari → Share → Add to Home Screen. On Android: Chrome menu → Install app or Add to Home screen.'):'';
   $('modes').setAttribute('aria-label',tr('Режим тренировки','Practice mode'));
-  $('modes').replaceChildren(...Object.entries(choices).map(([id,label])=>button(label[+en],()=>{if(mode!==id)location.hash=id;},{'aria-pressed':String(id===mode)})));
-  $('exercise').replaceChildren(...views[mode](),el('p',{id:'status',class:'status',role:'status'}));
+  const marks={notes:'♫',arpeggio:'⌁',ear:'◉',rhythm:'▥'};
+  $('modes').replaceChildren(...Object.entries(choices).map(([id,label])=>{
+    const tab=button(label[+en],()=>{if(mode!==id)location.hash=id;},{'aria-pressed':String(id===mode)});
+    tab.prepend(el('span',{class:'mode-mark','aria-hidden':'true'},marks[id]));
+    return tab;
+  }));
+  const labels={notes:['01 / ЧТЕНИЕ С ЛИСТА','01 / SIGHT READING'],arpeggio:['02 / ГОЛОС','02 / VOICE'],ear:['03 / ТРЕНИРОВКА СЛУХА','03 / EAR TRAINING'],rhythm:['04 / ПУЛЬС','04 / TIMING']};
+  $('exercise').replaceChildren(el('div',{class:'mode-label'},labels[mode][+en]),...views[mode](),el('p',{id:'status',class:'status',role:'status'}));
+
   progress();
 }
 $('language').onclick=()=>{stop();en=!en;try{localStorage.setItem('voice-class-language-v1',en?'en':'ru');}catch{}const url=new URL(location.href);url.searchParams.set('lang',en?'en':'ru');history.replaceState(null,'',url);played=false;solved=false;render();};
