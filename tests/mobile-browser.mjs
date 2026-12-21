@@ -221,3 +221,6 @@ try{
 
 // Exercise the complete tap-to-reward lesson path against the same production build.
 await import('./lessons-mobile.mjs');
+
+// Validate the installed/offline practice studio alongside the course.
+await import("./trainer-browser.mjs");
