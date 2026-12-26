@@ -1,0 +1,24 @@
+name: Live pitch checks
+on:
+  pull_request:
+    paths:
+      - 'public/trainer/**'
+      - 'tests/pitch*'
+      - 'tests/trainer.test.mjs'
+      - '.github/workflows/live-pitch-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/trainer.test.mjs tests/pitch.test.mjs
+      - run: npm install --no-save --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/pitch-browser.mjs

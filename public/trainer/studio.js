@@ -1,4 +1,5 @@
 import {notes,staffY,hz,patterns,intervals,beatPatterns,gradeTaps,phrases} from './music.js';
+import {estimatePitch,pitchCents,nearestMidi,createHold} from './pitch.js';
 
 const $=id=>document.getElementById(id);
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
@@ -7,7 +8,7 @@ const originLang=new URLSearchParams(location.search).get('lang');
 const storedLanguage=()=>{try{return localStorage.getItem('voice-class-language-v1');}catch{return null;}};
 let en=(['ru','en'].includes(originLang)?originLang:storedLanguage())==='en';
 const tr=(ru,eng)=>en?eng:ru;
-const choices={notes:['Ноты','Notes'],arpeggio:['Арпеджио','Arpeggios'],ear:['Слух','Ear'],rhythm:['Ритм','Rhythm']};
+const choices={notes:['Ноты','Notes'],arpeggio:['Арпеджио','Arpeggios'],pitch:['Интонация','Pitch'],ear:['Слух','Ear'],rhythm:['Ритм','Rhythm']};
 const hasMode=value=>value==='phrase'||Object.hasOwn(choices,value);
 let mode=hasMode(location.hash.slice(1))?location.hash.slice(1):'notes';
 const key='voice-class-trainer-progress-v1';
@@ -45,7 +46,7 @@ function tone(midi,time,duration=.32,click=false){
   o.onended=()=>{active=active.filter(n=>n!==o);o.disconnect();g.disconnect();};
   o.start(time);o.stop(time+duration+.01);
 }
-function stop(){document.body.dataset.playing='false';version++;for(const o of active){try{o.stop();}catch{}}active=[];for(const id of timers)clearTimeout(id);timers=[];tapState=null;roundBusy=false;document.querySelectorAll('.active').forEach(n=>n.classList.remove('active'));}
+function stop(){stopMic();document.body.dataset.playing='false';version++;for(const o of active){try{o.stop();}catch{}}active=[];for(const id of timers)clearTimeout(id);timers=[];tapState=null;roundBusy=false;document.querySelectorAll('.active').forEach(n=>n.classList.remove('active'));}
 function later(fn,seconds){timers.push(setTimeout(fn,Math.max(0,seconds*1000)));}
 async function play(sequence,seconds=.6,onStep,onEnd){
   stop();const token=version;
@@ -187,7 +188,116 @@ function rhythmView(){
     el('div',{class:'row'},button(tr('Послушать','Listen'),()=>run(false)),button(tr('Повторить','Try it'),()=>run(true),{class:'primary'}),button(tr('Другой рисунок','New pattern'),()=>{stop();rhythm=(rhythm+1)%beatPatterns.length;render();})),
     button(tr('Тапать здесь','Tap here'),()=>{if(tapState)tapState.taps.push(context.currentTime);},{class:'tap',id:'tap',disabled:''})];
 }
-const views={notes:notesView,phrase:phraseView,arpeggio:arpeggioView,ear:earView,rhythm:rhythmView};
+
+// In this mode the reference tone and microphone never run together.
+// Each successful hold earns at most one completion; nothing is recorded.
+let targetMidi=60,micSession=null,micPending=false,micFrame=0;
+function micButtons(){
+  const start=$('pitch-start'),end=$('pitch-stop');
+  if(start)start.disabled=micPending||!!micSession;
+  if(end)end.disabled=!micPending&&!micSession;
+}
+function stopMic(){
+  if(micFrame)cancelAnimationFrame(micFrame);micFrame=0;
+  if(micSession){
+    const {stream,source,analyser}=micSession;micSession=null;
+    try{source.disconnect();analyser.disconnect();}catch{}
+    stream.getTracks().forEach(track=>track.stop());
+  }
+  micPending=false;micButtons();
+}
+function resetPitchReadout(){
+  $('detected-note').textContent='—';
+  $('pitch-cents').textContent='—';
+  $('pitch-direction').textContent=tr('Ждём голос','Waiting for your voice');
+  $('pitch-meter').dataset.state='waiting';
+  $('pitch-meter').style.setProperty('--pos','50%');
+  $('pitch-hold').value=0;
+  $('pitch-hold-label').textContent='0%';
+}
+function displayPitch(result,hold,time){
+  const deviation=result?pitchCents(result.frequency,hz(targetMidi)):null;
+  const midi=result?nearestMidi(result.frequency):null;
+  const glyph=deviation===null?'—':(deviation>0?'+':'')+Math.round(deviation)+tr(' центов',' cents');
+  $('detected-note').textContent=midi===null?'—':pretty(midi);
+  $('pitch-cents').textContent=glyph;
+  const state=deviation===null?'waiting':Math.abs(deviation)<=45?'good':deviation<0?'low':'high';
+  const hints={waiting:tr('Ждём голос','Waiting for your voice'),good:tr('В ноте — удерживай','On pitch — hold steady'),low:tr('Чуть выше','Sing a little higher'),high:tr('Чуть ниже','Sing a little lower')};
+  $('pitch-direction').textContent=hints[state];
+  $('pitch-meter').dataset.state=state;
+  $('pitch-meter').style.setProperty('--pos',(deviation===null?50:Math.max(3,Math.min(97,50+deviation/4)))+'%');
+  const held=hold.update(deviation,time);
+  $('pitch-hold').value=held.fraction;
+  $('pitch-hold-label').textContent=Math.round(100*held.fraction)+'%';
+  return held.complete;
+}
+async function startPitch(){
+  if(micPending||micSession)return;
+  stop();const token=version;
+  resetPitchReadout();
+  if(!navigator.mediaDevices?.getUserMedia){
+    status(tr('Микрофон недоступен. Открой тренажёр по HTTPS или продолжи без микрофона.','Microphone unavailable. Open via HTTPS or practise without a microphone.'));return;
+  }
+  micPending=true;micButtons();status(tr('Разреши доступ к микрофону…','Allow microphone access…'));
+  let incoming;
+  try{
+    await audio();
+    if(token!==version)return;
+    incoming=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+    // A user may leave the page or cancel while the permission prompt is open.
+    if(token!==version||mode!=='pitch'||document.hidden){incoming.getTracks().forEach(t=>t.stop());return;}
+    const source=context.createMediaStreamSource(incoming);
+    const analyser=context.createAnalyser();
+    analyser.fftSize=4096;
+    source.connect(analyser); // Never connect live input to the speakers.
+    micSession={stream:incoming,source,analyser};micPending=false;micButtons();
+    const samples=new Float32Array(analyser.fftSize),hold=createHold();
+    let lastSample=-Infinity;
+    incoming.getAudioTracks().forEach(track=>track.addEventListener('ended',()=>{
+      if(token===version&&micSession){stop();status(tr('Микрофон отключён. Попробуй снова.','Microphone disconnected. Try again.'));}
+    },{once:true}));
+    status(tr('Пой на удобной гласной «а» или «у», не форсируй.','Sing a comfortable “ah” or “oo”, without pushing.'));
+    const tick=time=>{
+      if(token!==version||!micSession)return;
+      if(time-lastSample>=65){
+        lastSample=time;
+        analyser.getFloatTimeDomainData(samples);
+        const result=estimatePitch(samples,context.sampleRate);
+        if(displayPitch(result,hold,time)){
+          complete();stop();$('pitch-direction').textContent=tr('Нота удержана!','Note held!');
+          status(tr('Получилось! Попробуй соседнюю ноту или повтори.','Nice! Choose a nearby note or try again.'));return;
+        }
+      }
+      micFrame=requestAnimationFrame(tick);
+    };
+    micFrame=requestAnimationFrame(tick);
+  }catch(error){
+    incoming?.getTracks().forEach(t=>t.stop());
+    if(token===version){
+      stop();
+      status(error?.name==='NotAllowedError'?tr('Доступ к микрофону не предоставлен. Можно повторить или заниматься в других режимах.','Microphone permission was not granted. Retry or use other practice modes.'):tr('Не удалось включить микрофон. Проверь устройство и попробуй снова.','Could not start the microphone. Check your device and retry.'));
+    }
+  }
+}
+function pitchView(){
+  return [...heading(tr('Попади в ноту','Match the note'),tr('Выбери удобную высоту. Сначала послушай пример, затем нажми «Петь» и спокойно удерживай ноту около секунды.','Choose a comfortable pitch. Hear the example, then press “Sing” and gently hold the note for about one second.')),
+    el('div',{class:'controls'},select(tr('Целевая нота','Target note'),Array.from({length:29},(_,i)=>[48+i,pretty(48+i)]),targetMidi,v=>{stop();targetMidi=Number(v);render();})),
+    el('div',{class:'pitch-board'},
+      el('div',{class:'pitch-pair'},
+        el('div',{},el('small',{},tr('Цель','Target')),el('strong',{id:'target-note'},pretty(targetMidi))),
+        el('div',{},el('small',{},tr('Твой голос','Your voice')),el('strong',{id:'detected-note'},'—'))),
+      el('div',{class:'pitch-direction',id:'pitch-direction'},tr('Ждём голос','Waiting for your voice')),
+      el('div',{class:'pitch-meter',id:'pitch-meter','data-state':'waiting','aria-hidden':'true'},el('span',{class:'pitch-center'}),el('span',{class:'pitch-pointer'})),
+      el('div',{class:'pitch-scale'},el('span',{},tr('Ниже','Low')),el('span',{},tr('В ноте','On pitch')),el('span',{},tr('Выше','High'))),
+      el('output',{class:'pitch-cents',id:'pitch-cents','aria-label':tr('Отклонение от цели','Pitch deviation')},'—'),
+      el('label',{class:'pitch-hold-label'},tr('Удержание','Hold'),el('span',{id:'pitch-hold-label'},'0%'),el('progress',{id:'pitch-hold',max:'1',value:'0'}))
+    ),
+    el('div',{class:'row'},button(tr('Послушать ноту','Hear note'),()=>{resetPitchReadout();status('');play([targetMidi],.9);}),button(tr('Петь','Sing'),startPitch,{id:'pitch-start',class:'primary'}),button(tr('Стоп','Stop'),()=>{stop();status(tr('Микрофон выключен.','Microphone off.'));},{id:'pitch-stop',disabled:''})),
+    el('p',{class:'pitch-note'},tr('Микрофон нужен только в этом упражнении. Анализ происходит на устройстве; голос не записывается и никуда не отправляется. Лучше заниматься в тишине, по одной ноте.','The microphone is only used in this exercise. Analysis stays on your device; voice is not recorded or uploaded. Practise one note at a time in a quiet room.')),
+    el('p',{class:'pitch-note'},tr('Это тренажёр высоты, а не оценка техники вокала. Если нота неудобна — смени её.','This is a pitch exercise, not a vocal technique assessment. Change any uncomfortable note.'))];
+}
+
+const views={pitch:pitchView,notes:notesView,phrase:phraseView,arpeggio:arpeggioView,ear:earView,rhythm:rhythmView};
 function render(){
   document.body.dataset.mode=mode;
   document.documentElement.lang=en?'en':'ru';
@@ -196,18 +306,18 @@ function render(){
   $('language').textContent=en?'Русский':'English';
   $('title').textContent=tr('Музыкальный тренажёр','Music practice studio');
   $('intro').textContent=tr('Ноты, голос, слух, ритм','Notes, voice, ear, rhythm');
-  $('privacy').textContent=tr('Без микрофона и аккаунта. Прогресс сохраняется в этом браузере.','No microphone or account. Progress stays in this browser.');
+  $('privacy').textContent=tr('Без аккаунта. Микрофон только в режиме интонации с твоего разрешения. Прогресс сохраняется в браузере.','No account. Microphone only in pitch mode with permission. Progress stays in this browser.');
   $('install').textContent=tr('На главный экран','Add to Home Screen');
   $('install').hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   $('install-help').textContent=installHelp?tr('На iPhone: Safari → Поделиться → На экран «Домой». На Android: меню Chrome → Установить приложение или Добавить на главный экран.','On iPhone: Safari → Share → Add to Home Screen. On Android: Chrome menu → Install app or Add to Home screen.'):'';
   $('modes').setAttribute('aria-label',tr('Режим тренировки','Practice mode'));
-  const marks={notes:'♫',arpeggio:'⌁',ear:'◉',rhythm:'▥'};
+  const marks={notes:'♫',arpeggio:'⌁',pitch:'◎',ear:'◉',rhythm:'▥'};
   $('modes').replaceChildren(...Object.entries(choices).map(([id,label])=>{
     const tab=button(label[+en],()=>{if(mode!==id)location.hash=id;},{'aria-pressed':String(id===mode||(id==='notes'&&mode==='phrase'))});
     tab.prepend(el('span',{class:'mode-mark','aria-hidden':'true'},marks[id]));
     return tab;
   }));
-  const labels={notes:['01 / ЧТЕНИЕ С ЛИСТА','01 / SIGHT READING'],phrase:['01 / ПРАКТИКА НА КЛАВИШАХ','01 / KEYBOARD PRACTICE'],arpeggio:['02 / ГОЛОС','02 / VOICE'],ear:['03 / ТРЕНИРОВКА СЛУХА','03 / EAR TRAINING'],rhythm:['04 / ПУЛЬС','04 / TIMING']};
+  const labels={notes:['01 / ЧТЕНИЕ С ЛИСТА','01 / SIGHT READING'],phrase:['01 / ПРАКТИКА НА КЛАВИШАХ','01 / KEYBOARD PRACTICE'],arpeggio:['02 / ГОЛОС','02 / VOICE'],pitch:['03 / ИНТОНАЦИЯ','03 / PITCH'],ear:['04 / ТРЕНИРОВКА СЛУХА','04 / EAR TRAINING'],rhythm:['05 / ПУЛЬС','05 / TIMING']};
   $('exercise').replaceChildren(el('div',{class:'mode-label'},labels[mode][+en]),...views[mode](),el('p',{id:'status',class:'status',role:'status'}));
 
   progress();

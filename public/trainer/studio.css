@@ -79,3 +79,24 @@ body[data-mode=notes] .answers{grid-template-columns:repeat(4,minmax(0,1fr))}
 .phrase-piano .hint{background:var(--mint);border-color:#6fa395}
 .phrase-piano .off-note{background:#ffcbcb;border-color:#bf636d}
 @media(max-width:365px){.phrase-piano{gap:2px}.phrase-piano button{font-size:.64rem}}
+
+/* Intonation practice: neutral feedback, always legible at 320px. */
+body[data-mode=pitch]{--accent:#b6edda;--accent-dim:#203c39}
+nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{min-width:0;font-size:clamp(.65rem,2.4vw,.79rem)}
+.pitch-board{padding:16px 14px;background:var(--deck);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+.pitch-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.pitch-pair>div{display:grid;min-width:0;gap:3px;padding:8px;border-radius:12px;background:#262032}
+.pitch-pair small{color:var(--soft);font-size:.77rem}
+.pitch-pair strong{font-size:clamp(1.7rem,8vw,2.7rem);line-height:1.2;color:var(--ink)}
+.pitch-direction{text-align:center;font-weight:720;color:var(--accent);margin:14px 0 7px;min-height:1.3em}
+.pitch-meter{position:relative;height:16px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(90deg,#6e3c52,#a87861 35%,#397161 44%,#397161 56%,#a87861 65%,#6e3c52);--pos:50%}
+.pitch-center{position:absolute;height:100%;width:2px;left:50%;background:#c9f8e9;transform:translateX(-1px)}
+.pitch-pointer{position:absolute;top:-4px;left:var(--pos);height:22px;width:7px;transform:translateX(-50%);border-radius:5px;background:#fff7f1;box-shadow:0 0 0 2px #12101b}
+.pitch-meter[data-state=waiting] .pitch-pointer{visibility:hidden}
+.pitch-meter[data-state=good] .pitch-pointer{background:#b6edda}
+.pitch-scale{display:flex;justify-content:space-between;font-size:.7rem;color:var(--soft);margin-top:5px}
+.pitch-cents{display:block;text-align:center;font-size:.91rem;color:var(--ink);font-variant-numeric:tabular-nums;margin:4px 0 12px}
+.pitch-hold-label{display:grid;grid-template-columns:1fr auto;gap:5px;color:var(--soft);font-size:.82rem}
+.pitch-hold-label progress{grid-column:1/-1;width:100%;height:12px;accent-color:var(--mint)}
+.pitch-note{font-size:.8rem!important;margin-top:12px}
